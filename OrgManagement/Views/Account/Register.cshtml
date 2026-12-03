@@ -7,15 +7,18 @@
 <div class="container mt-5">
     <div class="row justify-content-center">
         <div class="col-md-5">
+
             <div class="card shadow p-4">
 
                 <h2 class="text-center">OrgManagement</h2>
+
                 <p class="text-center text-muted">
                     Create your account.
                 </p>
 
                 <form asp-controller="Account"
-                      asp-action="Register" method="post">
+                      asp-action="Register"
+                      method="post">
 
                     <div asp-validation-summary="ModelOnly"
                          class="text-danger"></div>
@@ -60,6 +63,38 @@
                               class="text-danger"></span>
                     </div>
 
+                    <!-- Role Selection -->
+                    <div class="mb-3">
+                        <label asp-for="SelectedRole">
+                            Register as
+                        </label>
+
+                        <select asp-for="SelectedRole"
+                                class="form-select">
+
+                            <option value="">
+                                Select your role
+                            </option>
+
+                            <option value="Volunteer">
+                                Volunteer
+                            </option>
+
+                            <option value="OrganizationAdmin">
+                                Organization Admin
+                            </option>
+
+                        </select>
+
+                        <span asp-validation-for="SelectedRole"
+                              class="text-danger"></span>
+
+                        <small class="text-muted">
+                            Organization Admin requests require
+                            administrator approval.
+                        </small>
+                    </div>
+
                     <button type="submit"
                             class="btn btn-primary w-100">
                         Sign Up
@@ -67,12 +102,16 @@
 
                     <p class="text-center mt-3">
                         Already have an account?
+
                         <a asp-controller="Account"
-                           asp-action="Login">Log In</a>
+                           asp-action="Login">
+                            Log In
+                        </a>
                     </p>
 
                 </form>
             </div>
+
         </div>
     </div>
 </div>
