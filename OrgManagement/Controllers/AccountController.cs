@@ -1,4 +1,4 @@
-﻿
+﻿using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Authentication;
@@ -35,6 +35,7 @@ namespace OrgManagement.Controllers
         // Functional Login
         [HttpPost]
         [ValidateAntiForgeryToken]
+        [EnableRateLimiting("LoginPolicy")]
         public async Task<IActionResult> Login(LoginViewModel model)
         {
             if (!ModelState.IsValid)
@@ -142,17 +143,9 @@ namespace OrgManagement.Controllers
                 return View(model);
             }
 
-            // Check selected role
-            if (model.SelectedRole == "OrganizationAdmin")
-            {
-                ModelState.AddModelError("SelectedRole",
-                    "Organization Admin registration is not yet available.");
-
-                return View(model);
-            }
-
-            // Only allow Volunteer registration for now
-            if (model.SelectedRole != "Volunteer")
+            // Only allow Volunteer and Organization Admin
+            if (model.SelectedRole != "Volunteer" &&
+                model.SelectedRole != "OrganizationAdmin")
             {
                 ModelState.AddModelError("SelectedRole",
                     "Invalid role selected.");
@@ -194,14 +187,15 @@ namespace OrgManagement.Controllers
                 return View(model);
             }
 
-            // Find the default Volunteer role
+            // Find the selected role
             var role = await _context.Roles
-                .FirstOrDefaultAsync(r => r.RoleName == "Volunteer");
+                .FirstOrDefaultAsync(
+                    r => r.RoleName == model.SelectedRole);
 
             if (role == null)
             {
-                ModelState.AddModelError("",
-                    "Default role was not found.");
+                ModelState.AddModelError("SelectedRole",
+                    "Selected role was not found.");
 
                 return View(model);
             }
@@ -217,7 +211,7 @@ namespace OrgManagement.Controllers
             user.PasswordHash = _passwordHasher.HashPassword(
                 user, model.Password);
 
-            // Assign the Volunteer role
+            // Assign the selected role
             var userRole = new UserRole
             {
                 User = user,
