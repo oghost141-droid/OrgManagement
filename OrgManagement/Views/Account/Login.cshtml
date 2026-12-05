@@ -4,65 +4,107 @@
     ViewData["Title"] = "Log In";
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
-            <div class="card shadow p-4">
+<div class="auth-wrapper">
 
-                <h2 class="text-center">OrgManagement</h2>
-                <p class="text-center text-muted">
-                    Welcome back! Log in to your account.
+    <div class="auth-card">
+
+        <div class="auth-header">
+
+            <img src="~/Image/pup-logo.png"
+                 alt="PUP Logo"
+                 class="auth-logo" />
+
+            <h2>Welcome Back!</h2>
+
+            <p>OrgManagement</p>
+
+        </div>
+
+        <div class="auth-body">
+
+            <p class="auth-description">
+                Log in to access your account and connect
+                with the PUP community.
+            </p>
+
+            <form asp-controller="Account"
+                  asp-action="Login"
+                  method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Email"
+                           class="form-label">
+                        Email Address
+                    </label>
+
+                    <input asp-for="Email"
+                           class="form-control"
+                           placeholder="Enter your email"
+                           autocomplete="email" />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="mb-3">
+
+                    <label asp-for="Password"
+                           class="form-label">
+                        Password
+                    </label>
+
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control"
+                           placeholder="Enter your password"
+                           autocomplete="current-password" />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+
+                </div>
+
+                <div class="form-check mb-4">
+
+                    <input asp-for="RememberMe"
+                           class="form-check-input" />
+
+                    <label asp-for="RememberMe"
+                           class="form-check-label">
+                        Remember me
+                    </label>
+
+                </div>
+
+                <button type="submit"
+                        class="btn btn-primary auth-button">
+                    Log In
+                </button>
+
+                <div class="auth-divider"></div>
+
+                <p class="auth-bottom-text">
+
+                    Don't have an account?
+
+                    <a asp-controller="Account"
+                       asp-action="Register">
+                        Sign Up
+                    </a>
+
                 </p>
 
-                <form asp-controller="Account"
-                      asp-action="Login" method="post">
+            </form>
 
-                    <div asp-validation-summary="ModelOnly"
-                         class="text-danger"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="Email">Email</label>
-                        <input asp-for="Email"
-                               class="form-control"
-                               placeholder="Enter your email" />
-                        <span asp-validation-for="Email"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password">Password</label>
-                        <input asp-for="Password"
-                               type="password"
-                               class="form-control"
-                               placeholder="Enter your password" />
-                        <span asp-validation-for="Password"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="form-check mb-3">
-                        <input asp-for="RememberMe"
-                               class="form-check-input" />
-                        <label asp-for="RememberMe"
-                               class="form-check-label">
-                            Remember me
-                        </label>
-                    </div>
-
-                    <button type="submit"
-                            class="btn btn-primary w-100">
-                        Log In
-                    </button>
-
-                    <p class="text-center mt-3">
-                        Don't have an account?
-                        <a asp-controller="Account"
-                           asp-action="Register">Sign Up</a>
-                    </p>
-
-                </form>
-            </div>
         </div>
+
     </div>
+
 </div>
 
 @section Scripts {

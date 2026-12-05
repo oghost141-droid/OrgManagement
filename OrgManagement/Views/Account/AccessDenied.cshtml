@@ -2,28 +2,68 @@
     ViewData["Title"] = "Access Denied";
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-6">
+<div class="auth-wrapper">
 
-            <div class="card shadow p-5 text-center">
+    <div class="auth-card">
 
-                <h1 class="text-danger">403</h1>
+        <div class="auth-header">
 
-                <h2>Access Denied</h2>
+            <h1 class="error-code">403</h1>
 
-                <p class="text-muted">
-                    You do not have permission to access this page.
-                </p>
+            <h2>Access Denied</h2>
 
-                <a asp-controller="Home"
-                   asp-action="Index"
-                   class="btn btn-primary">
-                    Back to Homepage
-                </a>
-
-            </div>
+            <p>OrgManagement</p>
 
         </div>
+
+        <div class="auth-body text-center">
+
+            <div class="access-icon">
+                <svg xmlns="http://www.w3.org/2000/svg"
+                     width="40"
+                     height="40"
+                     fill="currentColor"
+                     viewBox="0 0 16 16"
+                     aria-hidden="true">
+
+                    <path d="M8 0c-.69 0-1.843.265-2.928.56
+                    -1.11.3-2.229.655-2.887.87
+                    A1.54 1.54 0 0 0 1.134 2.7
+                    C.527 7.26 1.936 10.639 3.646 12.874
+                    a12.3 12.3 0 0 0 2.556 2.503
+                    C6.96 15.91 7.62 16 8 16
+                    s1.04-.09 1.798-.623
+                    a12.3 12.3 0 0 0 2.556-2.503
+                    c1.71-2.235 3.119-5.614 2.512-10.174
+                    a1.54 1.54 0 0 0-1.051-1.27
+                    c-.658-.215-1.777-.57-2.887-.87
+                    C9.843.265 8.69 0 8 0z" />
+
+                    <path fill="white"
+                          d="M7.5 4h1v5h-1z M7.5 10h1v1h-1z" />
+
+                </svg>
+            </div>
+
+            <h4 class="access-title">
+                Permission Required
+            </h4>
+
+            <p class="auth-description">
+                You do not have permission to access this page.
+                Please contact your administrator if you need assistance.
+            </p>
+
+            <a asp-controller="Home"
+               asp-action="Index"
+               class="btn btn-primary auth-button">
+
+                Back to Homepage
+
+            </a>
+
+        </div>
+
     </div>
+
 </div>

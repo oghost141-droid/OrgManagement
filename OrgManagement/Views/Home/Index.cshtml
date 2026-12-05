@@ -1,8 +1,82 @@
 ﻿@{
-    ViewData["Title"] = "Home Page";
+    ViewData["Title"] = "Home";
     Layout = "_Layout";
 }
 
-<div class="d-flex justify-content-center align-items-center" style="min-height: 70vh;">
-    <img src="~/image/FREE.jpg" alt="OrgManagement" class="img-fluid" style="max-height: 60vh;" />
-</div>
+<section class="pup-hero">
+
+    <div class="hero-content">
+
+        <p class="hero-label">
+            CONNECT • PARTICIPATE • SERVE
+        </p>
+
+        <h1>Welcome to OrgManagement</h1>
+
+        <p class="hero-description">
+            Discover campus organizations, participate in meaningful
+            activities, and make a difference in the PUP community.
+        </p>
+
+        @if (User.Identity?.IsAuthenticated != true)
+        {
+            <div class="hero-buttons">
+
+                <a asp-controller="Account"
+                   asp-action="Register"
+                   class="btn pup-gold-button">
+                    Get Started
+                </a>
+
+                <a asp-controller="Account"
+                   asp-action="Login"
+                   class="btn btn-outline-light">
+                    Log In
+                </a>
+
+            </div>
+        }
+
+    </div>
+
+</section>
+
+<section class="home-features">
+
+    <h2>Connect with the PUP Community</h2>
+
+    <div class="row g-4 mt-3">
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <h4>Campus Organizations</h4>
+                <p>
+                    Discover organizations within the campus
+                    and connect with the community.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <h4>Campus Activities</h4>
+                <p>
+                    Stay updated with available, ongoing,
+                    and upcoming campus activities.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+                <h4>Volunteer Opportunities</h4>
+                <p>
+                    Participate in meaningful programs
+                    and contribute to the community.
+                </p>
+            </div>
+        </div>
+
+    </div>
+
+</section>
