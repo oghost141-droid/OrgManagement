@@ -317,3 +317,491 @@ body {
     object-fit: contain;
     margin-right: 15px;
 }
+
+/* ===================================
+ACTIVITIES PAGE
+=================================== */
+
+.status-board {
+    background-color: #faf8f5;
+    padding: 25px 0;
+}
+
+/* Activity Filters */
+
+.status-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 30px;
+}
+
+.status-filter {
+    background-color: white;
+    color: #800000;
+    border: 1px solid #800000;
+    border-radius: 25px;
+    padding: 10px 24px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: 0.2s;
+}
+
+    .status-filter:hover {
+        background-color: #fff0c2;
+        color: #800000;
+    }
+
+    .status-filter.active {
+        background-color: #800000;
+        color: white;
+        border-color: #800000;
+    }
+
+/* Activity Card Layout */
+
+.status-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 24px;
+}
+
+/* Activity Cards */
+
+.status-card {
+    background-color: white;
+    border: 1px solid #e5e5e5;
+    border-top: 5px solid #800000;
+    border-radius: 12px;
+    padding: 25px;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
+    transition: 0.3s;
+}
+
+    .status-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+    }
+
+    .status-card h3 {
+        color: #800000;
+        font-size: 22px;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .status-card p {
+        color: #555555;
+        line-height: 1.7;
+    }
+
+    .status-card small {
+        font-size: 13px;
+        line-height: 1.8;
+    }
+
+/* Activity Status Labels */
+
+.status-pill {
+    align-self: flex-start;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-top: 20px;
+}
+
+.status-upcoming {
+    background-color: #fff0b3;
+    color: #805500;
+}
+
+.status-ongoing {
+    background-color: #d4edda;
+    color: #155724;
+}
+
+.status-completed {
+    background-color: #e9ecef;
+    color: #495057;
+}
+
+/* Activities Page Heading */
+
+.activities-heading {
+    background: linear-gradient(135deg, #800000, #450000);
+    color: white;
+    padding: 35px;
+    border-radius: 10px;
+    border-bottom: 4px solid #ffcc00;
+    margin-bottom: 15px;
+}
+
+    .activities-heading h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: bold;
+    }
+
+    .activities-heading p {
+        margin-bottom: 0;
+        color: #f5e8e8;
+    }
+
+/* Mobile Responsive */
+
+@media (max-width: 576px) {
+    .status-cards {
+        grid-template-columns: 1fr;
+    }
+
+    .status-filter {
+        padding: 8px 15px;
+    }
+
+    .activities-heading {
+        padding: 25px;
+    }
+}
+
+/* ===================================
+AUTHENTICATION PAGES
+=================================== */
+
+.auth-wrapper {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 30px 15px 50px;
+    min-height: 65vh;
+}
+
+.auth-card {
+    width: 100%;
+    max-width: 460px;
+    background-color: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 15px;
+    overflow: hidden;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Authentication Header */
+
+.auth-header {
+    background: linear-gradient(135deg, #800000, #450000);
+    color: white;
+    text-align: center;
+    padding: 30px 20px;
+    border-bottom: 4px solid #ffcc00;
+}
+
+.auth-logo {
+    width: 85px;
+    height: 85px;
+    object-fit: contain;
+    margin-bottom: 15px;
+}
+
+.auth-header h2 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-weight: bold;
+    font-size: 30px;
+    margin-bottom: 8px;
+}
+
+.auth-header p {
+    color: #ffcc00;
+    font-size: 14px;
+    letter-spacing: 2px;
+    margin-bottom: 0;
+}
+
+/* Authentication Form */
+
+.auth-body {
+    padding: 30px;
+}
+
+.auth-description {
+    color: #666666;
+    text-align: center;
+    font-size: 14px;
+    line-height: 1.7;
+    margin-bottom: 25px;
+}
+
+.auth-body .form-label {
+    color: #333333;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.auth-body .form-control,
+.auth-body .form-select {
+    padding: 12px 15px;
+    border: 1px solid #d5d5d5;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+    .auth-body .form-control:focus,
+    .auth-body .form-select:focus {
+        border-color: #800000;
+        box-shadow: 0 0 0 3px rgba(128, 0, 0, 0.1);
+    }
+
+.auth-body .form-check-label {
+    font-size: 14px;
+    color: #555555;
+}
+
+/* Login and Register Button */
+
+.auth-button {
+    width: 100%;
+    padding: 12px;
+    font-weight: bold;
+    border-radius: 7px;
+}
+
+.auth-divider {
+    height: 1px;
+    background-color: #e5e5e5;
+    margin: 25px 0;
+}
+
+.auth-bottom-text {
+    text-align: center;
+    font-size: 14px;
+    color: #666666;
+    margin-bottom: 0;
+}
+
+    .auth-bottom-text a {
+        color: #800000;
+        font-weight: bold;
+        text-decoration: none;
+    }
+
+        .auth-bottom-text a:hover {
+            text-decoration: underline;
+        }
+
+.auth-body .text-danger {
+    font-size: 13px;
+}
+
+/* Mobile Responsive */
+
+@media (max-width: 576px) {
+    .auth-wrapper {
+        padding: 10px 0 30px;
+    }
+
+    .auth-body {
+        padding: 22px;
+    }
+
+    .auth-header h2 {
+        font-size: 26px;
+    }
+}
+
+/* ===================================
+ACCESS DENIED PAGE
+=================================== */
+
+.error-code {
+    font-size: 75px;
+    font-weight: bold;
+    color: #ffcc00;
+    margin-bottom: 10px;
+}
+
+.access-icon {
+    width: 85px;
+    height: 85px;
+    background-color: #f9e7e7;
+    color: #800000;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+}
+
+.access-title {
+    color: #800000;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+/* ===================================
+   ABOUT PAGE
+   =================================== */
+.about-section {
+    padding: 25px 0;
+}
+
+.about-intro {
+    background-color: white;
+    border: 1px solid #e5e5e5;
+    border-left: 5px solid #800000;
+    border-radius: 10px;
+    padding: 35px;
+    margin-bottom: 40px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+    .about-intro h2,
+    .about-heading {
+        color: #800000;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: bold;
+        margin-bottom: 20px;
+    }
+
+    .about-intro p {
+        color: #555555;
+        font-size: 16px;
+        line-height: 1.9;
+    }
+
+        .about-intro p:last-child {
+            margin-bottom: 0;
+        }
+
+.about-heading {
+    text-align: center;
+    margin-bottom: 30px;
+}
+
+.about-section .feature-card {
+    text-align: center;
+}
+
+.objective-number {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 60px;
+    height: 60px;
+    background-color: #800000;
+    color: #ffcc00;
+    border-radius: 50%;
+    font-size: 22px;
+    font-weight: bold;
+    margin-bottom: 20px;
+}
+
+.about-closing {
+    background: linear-gradient(135deg, #800000, #450000);
+    color: white;
+    text-align: center;
+    padding: 40px 25px;
+    margin-top: 40px;
+    border-radius: 10px;
+    border-bottom: 4px solid #ffcc00;
+}
+
+    .about-closing h2 {
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .about-closing p {
+        color: #f5e8e8;
+        line-height: 1.8;
+    }
+
+    .about-closing .btn {
+        padding: 12px 25px;
+        margin-top: 10px;
+    }
+
+@media (max-width: 576px) {
+    .about-intro {
+        padding: 25px;
+    }
+}
+
+/* ===================================
+   PRIVACY POLICY PAGE
+   =================================== */
+.privacy-section {
+    padding: 25px 0;
+}
+
+.privacy-card {
+    background-color: white;
+    border: 1px solid #e5e5e5;
+    border-left: 5px solid #800000;
+    border-radius: 10px;
+    padding: 30px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+}
+
+    .privacy-card h2 {
+        color: #800000;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-size: 24px;
+        font-weight: bold;
+        margin-bottom: 18px;
+    }
+
+    .privacy-card p {
+        color: #555555;
+        font-size: 16px;
+        line-height: 1.8;
+    }
+
+    .privacy-card ul {
+        padding-left: 25px;
+        margin-bottom: 15px;
+    }
+
+    .privacy-card li {
+        color: #555555;
+        line-height: 1.8;
+        margin-bottom: 8px;
+    }
+
+        .privacy-card li::marker {
+            color: #800000;
+        }
+
+    .privacy-card p:last-child,
+    .privacy-card ul:last-child {
+        margin-bottom: 0;
+    }
+
+.privacy-bottom {
+    text-align: center;
+    padding: 25px;
+}
+
+    .privacy-bottom p {
+        color: #777777;
+        font-size: 14px;
+    }
+
+    .privacy-bottom .btn {
+        padding: 12px 25px;
+    }
+
+@media (max-width: 576px) {
+    .privacy-card {
+        padding: 20px;
+    }
+
+    .privacy-card h2 {
+        font-size: 21px;
+    }
+}

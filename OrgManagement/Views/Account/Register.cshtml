@@ -4,111 +4,165 @@
     ViewData["Title"] = "Sign Up";
 }
 
-<div class="container mt-5">
-    <div class="row justify-content-center">
-        <div class="col-md-5">
+<div class="auth-wrapper">
 
-            <div class="card shadow p-4">
+    <div class="auth-card">
 
-                <h2 class="text-center">OrgManagement</h2>
+        <div class="auth-header">
 
-                <p class="text-center text-muted">
-                    Create your account.
-                </p>
+            <img src="~/Image/pup-logo.png"
+                 alt="PUP Logo"
+                 class="auth-logo" />
 
-                <form asp-controller="Account"
-                      asp-action="Register"
-                      method="post">
+            <h2>Create Your Account</h2>
 
-                    <div asp-validation-summary="ModelOnly"
-                         class="text-danger"></div>
-
-                    <div class="mb-3">
-                        <label asp-for="UserName">Username</label>
-                        <input asp-for="UserName"
-                               class="form-control"
-                               placeholder="Enter your username" />
-                        <span asp-validation-for="UserName"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Email">Email</label>
-                        <input asp-for="Email"
-                               class="form-control"
-                               placeholder="Enter your email" />
-                        <span asp-validation-for="Email"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="Password">Password</label>
-                        <input asp-for="Password"
-                               type="password"
-                               class="form-control"
-                               placeholder="Enter your password" />
-                        <span asp-validation-for="Password"
-                              class="text-danger"></span>
-                    </div>
-
-                    <div class="mb-3">
-                        <label asp-for="ConfirmPassword">
-                            Confirm Password
-                        </label>
-                        <input asp-for="ConfirmPassword"
-                               type="password"
-                               class="form-control"
-                               placeholder="Confirm your password" />
-                        <span asp-validation-for="ConfirmPassword"
-                              class="text-danger"></span>
-                    </div>
-
-                    <!-- Role Selection -->
-                    <div class="mb-3">
-                        <label asp-for="SelectedRole">
-                            Register as
-                        </label>
-
-                        <select asp-for="SelectedRole"
-                                class="form-select">
-
-                            <option value="">
-                                Select your role
-                            </option>
-
-                            <option value="Volunteer">
-                                Volunteer
-                            </option>
-
-                            <option value="OrganizationAdmin">
-                                Organization Admin
-                            </option>
-
-                        </select>
-
-                        <span asp-validation-for="SelectedRole"
-                              class="text-danger"></span>
-                    </div>
-
-                    <button type="submit"
-                            class="btn btn-primary w-100">
-                        Sign Up
-                    </button>
-
-                    <p class="text-center mt-3">
-                        Already have an account?
-
-                        <a asp-controller="Account"
-                           asp-action="Login">
-                            Log In
-                        </a>
-                    </p>
-
-                </form>
-            </div>
+            <p>OrgManagement</p>
 
         </div>
+
+        <div class="auth-body">
+
+            <p class="auth-description">
+                Join the PUP community and discover
+                meaningful opportunities.
+            </p>
+
+            <form asp-controller="Account"
+                  asp-action="Register"
+                  method="post">
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <!-- Username -->
+                <div class="mb-3">
+
+                    <label asp-for="UserName"
+                           class="form-label">
+                        Username
+                    </label>
+
+                    <input asp-for="UserName"
+                           class="form-control"
+                           placeholder="Enter your username"
+                           autocomplete="username" />
+
+                    <span asp-validation-for="UserName"
+                          class="text-danger"></span>
+
+                </div>
+
+                <!-- Email -->
+                <div class="mb-3">
+
+                    <label asp-for="Email"
+                           class="form-label">
+                        Email Address
+                    </label>
+
+                    <input asp-for="Email"
+                           class="form-control"
+                           placeholder="Enter your email"
+                           autocomplete="email" />
+
+                    <span asp-validation-for="Email"
+                          class="text-danger"></span>
+
+                </div>
+
+                <!-- Password -->
+                <div class="mb-3">
+
+                    <label asp-for="Password"
+                           class="form-label">
+                        Password
+                    </label>
+
+                    <input asp-for="Password"
+                           type="password"
+                           class="form-control"
+                           placeholder="Enter your password"
+                           autocomplete="new-password" />
+
+                    <span asp-validation-for="Password"
+                          class="text-danger"></span>
+
+                </div>
+
+                <!-- Confirm Password -->
+                <div class="mb-3">
+
+                    <label asp-for="ConfirmPassword"
+                           class="form-label">
+                        Confirm Password
+                    </label>
+
+                    <input asp-for="ConfirmPassword"
+                           type="password"
+                           class="form-control"
+                           placeholder="Confirm your password"
+                           autocomplete="new-password" />
+
+                    <span asp-validation-for="ConfirmPassword"
+                          class="text-danger"></span>
+
+                </div>
+
+                <!-- Role Selection -->
+                <div class="mb-4">
+
+                    <label asp-for="SelectedRole"
+                           class="form-label">
+                        Register as
+                    </label>
+
+                    <select asp-for="SelectedRole"
+                            class="form-select">
+
+                        <option value="">
+                            Select your role
+                        </option>
+
+                        <option value="Volunteer">
+                            Volunteer
+                        </option>
+
+                        <option value="OrganizationAdmin">
+                            Organization Admin
+                        </option>
+
+                    </select>
+
+                    <span asp-validation-for="SelectedRole"
+                          class="text-danger"></span>
+
+                </div>
+
+                <!-- Sign Up Button -->
+                <button type="submit"
+                        class="btn btn-primary auth-button">
+                    Sign Up
+                </button>
+
+                <div class="auth-divider"></div>
+
+                <p class="auth-bottom-text">
+
+                    Already have an account?
+
+                    <a asp-controller="Account"
+                       asp-action="Login">
+                        Log In
+                    </a>
+
+                </p>
+
+            </form>
+
+        </div>
+
     </div>
+
 </div>
 
 @section Scripts {

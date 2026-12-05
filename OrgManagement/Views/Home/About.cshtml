@@ -1,8 +1,100 @@
 ﻿@{
     ViewData["Title"] = "About Us";
 }
-<h1>@ViewData["Title"]</h1>
 
-<p>We are a group of students that wants to make a website that a 
-    that a Organizer can use to be found in a website and so that Volunteers can
-    Join to.</p>
+<section class="activities-heading">
+    <h1>About OrgManagement</h1>
+    <p>Connecting organizations, empowering volunteers, and building communities.</p>
+</section>
+
+<section class="about-section">
+
+    <div class="about-intro">
+
+        <h2>Who We Are</h2>
+
+        <p>
+            OrgManagement is an academic project developed to
+            provide a centralized platform for campus organizations
+            and volunteers within the Polytechnic University
+            of the Philippines.
+        </p>
+
+        <p>
+            The system aims to help organizations manage their
+            activities while allowing volunteers to discover
+            opportunities and participate in meaningful programs
+            within the campus.
+        </p>
+
+    </div>
+
+    <h2 class="about-heading">Our Objectives</h2>
+
+    <div class="row g-4">
+
+        <div class="col-md-4">
+            <div class="feature-card">
+
+                <span class="objective-number">01</span>
+
+                <h4>Organize</h4>
+
+                <p>
+                    Maintain an organized platform for campus
+                    organizations and their activities.
+                </p>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+
+                <span class="objective-number">02</span>
+
+                <h4>Inform</h4>
+
+                <p>
+                    Keep users informed about available,
+                    ongoing, and upcoming campus activities.
+                </p>
+
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="feature-card">
+
+                <span class="objective-number">03</span>
+
+                <h4>Connect</h4>
+
+                <p>
+                    Encourage participation and strengthen
+                    connections between organizations and volunteers.
+                </p>
+
+            </div>
+        </div>
+
+    </div>
+
+    <div class="about-closing">
+
+        <h2>Connect. Participate. Serve.</h2>
+
+        <p>
+            Together, we aim to build a more active,
+            organized, and connected PUP community.
+        </p>
+
+        <a asp-controller="Activity"
+           asp-action="Index"
+           class="btn pup-gold-button">
+            Explore Activities
+        </a>
+
+    </div>
+
+</section>
