@@ -1,38 +1,319 @@
+:root {
+    --pup-maroon: #800000;
+    --pup-dark-maroon: #600000;
+    --pup-gold: #ffcc00;
+    --pup-background: #faf8f5;
+    --pup-white: #ffffff;
+    --pup-text: #212529;
+}
+
+/* General Settings */
+
 html {
-  font-size: 14px;
+    font-size: 14px;
+    min-height: 100%;
 }
 
 @media (min-width: 768px) {
-  html {
-    font-size: 16px;
-  }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-.navbar-light .navbar-brand:focus-visible, .navbar-light .navbar-nav .nav-link:focus-visible {
-  outline: 2px solid #212529;
-  outline-offset: 2px;
-  border-radius: 2px;
-  box-shadow: none;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
+    html {
+        font-size: 16px;
+    }
 }
 
 body {
-  margin-bottom: 60px;
+    margin: 0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    background-color: var(--pup-background);
+    color: var(--pup-text);
+    font-family: Arial, Helvetica, sans-serif;
 }
 
-.form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
-  color: var(--bs-secondary-color);
-  text-align: end;
+    body > .container {
+        flex: 1;
+    }
+
+/* University Header */
+
+.pup-header {
+    background-color: var(--pup-white);
+    border-bottom: 1px solid #eeeeee;
 }
 
-.form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
-  text-align: start;
+.pup-brand {
+    text-decoration: none;
+}
+
+.pup-title {
+    color: var(--pup-maroon);
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+.pup-subtitle {
+    color: #333333;
+    font-size: 13px;
+    margin-top: 4px;
+}
+
+/* Navigation Bar */
+
+.pup-navbar {
+    background-color: var(--pup-maroon);
+    padding: 10px 0;
+}
+
+    .pup-navbar .navbar-brand {
+        color: white;
+        font-size: 20px;
+    }
+
+    .pup-navbar .nav-link {
+        color: white;
+        padding: 10px 15px !important;
+        transition: 0.2s;
+    }
+
+        .pup-navbar .nav-link:hover {
+            color: var(--pup-gold);
+            background-color: var(--pup-dark-maroon);
+            border-radius: 5px;
+        }
+
+    .pup-navbar .navbar-brand:hover {
+        color: var(--pup-gold);
+    }
+
+.pup-gold-line {
+    height: 4px;
+    background-color: var(--pup-gold);
+}
+
+/* Gold Button */
+
+.pup-gold-button {
+    background-color: var(--pup-gold);
+    color: var(--pup-dark-maroon);
+    border: 1px solid var(--pup-gold);
+    font-weight: bold;
+    border-radius: 6px;
+}
+
+    .pup-gold-button:hover {
+        background-color: #e6b800;
+        color: var(--pup-dark-maroon);
+    }
+
+/* Primary Buttons */
+
+.btn-primary {
+    --bs-btn-color: #ffffff;
+    --bs-btn-bg: #800000;
+    --bs-btn-border-color: #800000;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #600000;
+    --bs-btn-hover-border-color: #600000;
+    --bs-btn-active-bg: #600000;
+    --bs-btn-active-border-color: #600000;
+    --bs-btn-disabled-bg: #800000;
+    --bs-btn-disabled-border-color: #800000;
+}
+
+.btn-outline-primary {
+    --bs-btn-color: #800000;
+    --bs-btn-border-color: #800000;
+    --bs-btn-hover-color: #ffffff;
+    --bs-btn-hover-bg: #800000;
+    --bs-btn-hover-border-color: #800000;
+    --bs-btn-active-bg: #600000;
+    --bs-btn-active-border-color: #600000;
+}
+
+/* Form Inputs */
+
+.form-control,
+.form-select {
+    border-radius: 6px;
+}
+
+    .form-control:focus,
+    .form-select:focus {
+        border-color: var(--pup-maroon);
+        box-shadow: 0 0 0 0.2rem rgba(128, 0, 0, 0.15);
+    }
+
+.form-check-input:checked {
+    background-color: var(--pup-maroon);
+    border-color: var(--pup-maroon);
+}
+
+/* Focus and Accessibility */
+
+.btn:focus,
+.btn:active:focus,
+.btn-link.nav-link:focus,
+.form-control:focus,
+.form-check-input:focus {
+    box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem rgba(128, 0, 0, 0.4);
+}
+
+.pup-navbar .nav-link:focus-visible,
+.pup-navbar .navbar-brand:focus-visible {
+    outline: 2px solid var(--pup-gold);
+    outline-offset: 2px;
+}
+
+/* Footer */
+
+.pup-footer {
+    background-color: var(--pup-dark-maroon);
+    color: white;
+    border-top: 4px solid var(--pup-gold);
+}
+
+    .pup-footer h5 {
+        color: var(--pup-gold);
+    }
+
+    .pup-footer a {
+        color: var(--pup-gold);
+        text-decoration: none;
+    }
+
+        .pup-footer a:hover {
+            color: white;
+            text-decoration: underline;
+        }
+
+/* Original Form Placeholder Settings */
+
+.form-floating > .form-control-plaintext::placeholder,
+.form-floating > .form-control::placeholder {
+    color: var(--bs-secondary-color);
+    text-align: end;
+}
+
+.form-floating > .form-control-plaintext:focus::placeholder,
+.form-floating > .form-control:focus::placeholder {
+    text-align: start;
+}
+
+/* Mobile Responsive Design */
+
+@media (max-width: 767px) {
+    .pup-title {
+        font-size: 20px;
+    }
+
+    .pup-subtitle {
+        font-size: 11px;
+    }
+
+    .pup-navbar .nav-link {
+        padding: 8px 12px !important;
+    }
+
+    .pup-footer {
+        text-align: center;
+    }
+}
+
+/* Homepage Hero Section */
+
+.pup-hero {
+    background: linear-gradient(135deg, #800000, #450000);
+    color: white;
+    padding: 80px 30px;
+    text-align: center;
+    border-radius: 10px;
+    border-bottom: 5px solid #ffcc00;
+}
+
+.hero-content {
+    max-width: 800px;
+    margin: auto;
+}
+
+.hero-label {
+    color: #ffcc00;
+    font-size: 14px;
+    font-weight: bold;
+    letter-spacing: 3px;
+}
+
+.pup-hero h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: clamp(30px, 5vw, 48px);
+    font-weight: bold;
+    margin: 20px 0;
+}
+
+.hero-description {
+    font-size: 18px;
+    line-height: 1.8;
+    color: #f5e8e8;
+}
+
+.hero-buttons {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+    .hero-buttons .btn {
+        padding: 12px 25px;
+    }
+
+/* Homepage Features */
+
+.home-features {
+    padding: 50px 0;
+    text-align: center;
+}
+
+    .home-features h2 {
+        color: #800000;
+        font-family: Georgia, 'Times New Roman', serif;
+        font-weight: bold;
+    }
+
+.feature-card {
+    background-color: white;
+    border: 1px solid #e5e5e5;
+    border-top: 4px solid #800000;
+    border-radius: 10px;
+    padding: 30px 20px;
+    height: 100%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+    transition: 0.3s;
+}
+
+    .feature-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    .feature-card h4 {
+        color: #800000;
+        font-weight: bold;
+        margin-bottom: 15px;
+    }
+
+    .feature-card p {
+        color: #555555;
+        line-height: 1.7;
+        margin-bottom: 0;
+    }
+
+/* PUP Logo */
+
+.pup-logo {
+    width: 65px;
+    height: 65px;
+    object-fit: contain;
+    margin-right: 15px;
 }

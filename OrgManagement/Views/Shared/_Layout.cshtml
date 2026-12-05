@@ -1,24 +1,52 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
     <title>@ViewData["Title"] - OrgManagement</title>
+
     <script type="importmap"></script>
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/OrgManagement.styles.css" asp-append-version="true" />
 </head>
 
 <body>
+
     <header>
-        <nav class="navbar navbar-expand-sm navbar-toggleable-sm navbar-light bg-white border-bottom box-shadow mb-3">
 
-            <div class="container-fluid">
+        <!-- University Header -->
+        <div class="pup-header">
+            <div class="container d-flex align-items-center py-3">
+                <img src="~/image/pup-logo.png"
+                alt="PUP Logo"
+                class="pup-logo" />
 
-                <a class="navbar-brand"
-                   asp-area=""
+                <a asp-controller="Home"
+                   asp-action="Index"
+                   class="pup-brand">
+
+                    <div class="pup-title">
+                        Polytechnic University of the Philippines
+                    </div>
+
+                    <div class="pup-subtitle">
+                        OrgManagement | Campus Organization and Volunteer System
+                    </div>
+
+                </a>
+
+            </div>
+        </div>
+
+        <!-- Navigation Bar -->
+        <nav class="navbar navbar-expand-lg navbar-dark pup-navbar">
+
+            <div class="container">
+
+                <a class="navbar-brand fw-bold"
                    asp-controller="Home"
                    asp-action="Index">
                     OrgManagement
@@ -27,7 +55,7 @@
                 <button class="navbar-toggler"
                         type="button"
                         data-bs-toggle="collapse"
-                        data-bs-target=".navbar-collapse"
+                        data-bs-target="#navbarSupportedContent"
                         aria-controls="navbarSupportedContent"
                         aria-expanded="false"
                         aria-label="Toggle navigation">
@@ -36,14 +64,13 @@
 
                 </button>
 
-                <div class="navbar-collapse collapse d-sm-inline-flex justify-content-between"
+                <div class="navbar-collapse collapse"
                      id="navbarSupportedContent">
 
-                    <ul class="navbar-nav flex-grow-1">
+                    <ul class="navbar-nav me-auto">
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
+                            <a class="nav-link"
                                asp-controller="Home"
                                asp-action="Index">
                                 Home
@@ -51,8 +78,7 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
+                            <a class="nav-link"
                                asp-controller="Home"
                                asp-action="Privacy">
                                 Privacy
@@ -60,8 +86,7 @@
                         </li>
 
                         <li class="nav-item">
-                            <a class="nav-link text-dark"
-                               asp-area=""
+                            <a class="nav-link"
                                asp-controller="Home"
                                asp-action="About">
                                 About
@@ -71,11 +96,11 @@
                     </ul>
 
                     <!-- Authentication Navigation -->
-                    <div class="d-flex align-items-center gap-2">
+                    <div class="d-flex flex-wrap align-items-center gap-2 py-2">
 
                         @if (User.Identity?.IsAuthenticated == true)
                         {
-                            <div class="me-2">
+                            <div class="me-2 text-white">
 
                                 <span class="fw-bold">
                                     @User.Identity.Name
@@ -83,21 +108,21 @@
 
                                 @if (User.IsInRole("Admin"))
                                 {
-                                    <span class="badge bg-danger">
+                                    <span class="badge bg-warning text-dark">
                                         Admin
                                     </span>
                                 }
                                 else if (User.IsInRole("OrganizationAdmin"))
                                 {
-                                    <span class="badge bg-primary">
-                                        Organization Admin
-                                    </span>
+                                <span class="badge bg-light text-dark">
+                                    Organization Admin
+                                </span>
                                 }
                                 else if (User.IsInRole("Volunteer"))
                                 {
-                                    <span class="badge bg-success">
-                                        Volunteer
-                                    </span>
+                                <span class="badge bg-success">
+                                    Volunteer
+                                </span>
                                 }
 
                             </div>
@@ -107,7 +132,7 @@
                                   method="post">
 
                                 <button type="submit"
-                                        class="btn btn-outline-danger">
+                                        class="btn btn-outline-light">
                                     Logout
                                 </button>
 
@@ -115,13 +140,13 @@
                         }
                         else
                         {
-                            <a class="btn btn-outline-primary"
+                            <a class="btn btn-outline-light"
                                asp-controller="Account"
                                asp-action="Login">
                                 Login
                             </a>
 
-                            <a class="btn btn-primary"
+                            <a class="btn pup-gold-button"
                                asp-controller="Account"
                                asp-action="Register">
                                 Sign Up
@@ -135,23 +160,64 @@
             </div>
 
         </nav>
+
+        <div class="pup-gold-line"></div>
+
     </header>
 
-    <div class="container">
+    <!-- Main Content -->
+    <div class="container py-4">
         <main role="main" class="pb-3">
+
             @RenderBody()
+
         </main>
     </div>
 
-    <footer class="border-top footer text-muted">
-        <div class="container">
-            &copy; 2026 - OrgManagement -
-            <a asp-area=""
-               asp-controller="Home"
-               asp-action="Privacy">
-                Privacy
-            </a>
+    <!-- Footer -->
+    <footer class="pup-footer mt-auto">
+
+        <div class="container py-4">
+
+            <div class="row align-items-center">
+
+                <div class="col-md-8">
+
+                    <h5 class="fw-bold">
+                        OrgManagement
+                    </h5>
+
+                    <p class="mb-1">
+                        Polytechnic University of the Philippines
+                    </p>
+
+                    <small>
+                        Campus Organization and Volunteer System
+                    </small>
+
+                </div>
+
+                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+
+                    <a asp-controller="Home"
+                       asp-action="Privacy">
+                        Privacy Policy
+                    </a>
+
+                    <p class="mb-0 mt-2">
+                        &copy; 2026 OrgManagement
+                    </p>
+
+                    <small>
+                        Academic Project
+                    </small>
+
+                </div>
+
+            </div>
+
         </div>
+
     </footer>
 
     <script src="~/lib/jquery/dist/jquery.min.js"></script>
