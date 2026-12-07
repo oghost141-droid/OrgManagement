@@ -1,40 +1,56 @@
-﻿@model IEnumerable<OrgManagement.Models.Features.OrgActivity>
+﻿@model IEnumerable<OrgManagement.Models.Activity>
 @{
     ViewData["Title"] = "Activities";
     var current = ViewBag.CurrentStatus as string;
+    var statuses = new[] { "Upcoming", "Ongoing", "Completed", "Cancelled" };
 }
 
-<section class="activities-heading">
-    <h1>Campus Activities</h1>
-    <p>
-        Discover opportunities, participate in campus
-        activities, and serve the PUP community.
-    </p>
-</section>
+<h1>Activities</h1>
 
-<div class="status-board">
-    <div class="status-filters">
-        <a class="status-filter @(current == null ? "active" : "")" asp-action="Index">All</a>
-        <a class="status-filter @(current == "Upcoming" ? "active" : "")" asp-action="Index" asp-route-status="Upcoming">Upcoming</a>
-        <a class="status-filter @(current == "Ongoing" ? "active" : "")" asp-action="Index" asp-route-status="Ongoing">Ongoing</a>
-        <a class="status-filter @(current == "Completed" ? "active" : "")" asp-action="Index" asp-route-status="Completed">Completed</a>
-        <a asp-controller="Activities" asp-action="Create" class="btn btn-primary">New Activity</a>
-    </div>
+<p>
+    <a asp-action="Create">Create New</a>
+</p>
 
-    <div class="status-cards">
+<ul class="nav nav-tabs mb-3">
+    <li class="nav-item">
+        <a class="nav-link @(string.IsNullOrEmpty(current) ? "active" : "")"
+           asp-action="Index">All</a>
+    </li>
+    @foreach (var s in statuses)
+    {
+        <li class="nav-item">
+            <a class="nav-link @(current == s ? "active" : "")"
+               asp-action="Index" asp-route-status="@s">@s</a>
+        </li>
+    }
+</ul>
+
+<table class="table">
+    <thead>
+        <tr>
+            <th>Name</th>
+            <th>Catchy Phrase</th>
+            <th>Date</th>
+            <th>Max Participants</th>
+            <th>Status</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
         @foreach (var item in Model)
         {
-            <div class="status-card">
-                <div>
-                    <h3>@item.Title</h3>
-                    <p>@item.Description</p>
-                    <small class="text-muted">
-                        @item.StartDate.ToString("MMM dd, yyyy h:mm tt")<br />
-                        to @item.EndDate.ToString("MMM dd, yyyy h:mm tt")
-                    </small>
-                </div>
-                <span class="status-pill status-@item.Status.ToLower()">@item.Status.ToUpper()</span>
-            </div>
+            <tr>
+                <td>@item.ActivityName</td>
+                <td>@item.CatchyPhrase</td>
+                <td>@item.ActivityDate.ToString("MMM d, yyyy h:mm tt")</td>
+                <td>@item.MaxParticipants</td>
+                <td>@item.EventStatus?.StatusType</td>
+                <td>
+                    <a asp-action="Details" asp-route-activityid="@item.ActivityID">Details</a> |
+                    <a asp-action="Edit" asp-route-activityid="@item.ActivityID">Edit</a> |
+                    <a asp-action="Delete" asp-route-activityid="@item.ActivityID">Delete</a>
+                </td>
+            </tr>
         }
-    </div>
-</div>
+    </tbody>
+</table>
