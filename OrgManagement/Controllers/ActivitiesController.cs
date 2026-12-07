@@ -3,6 +3,8 @@ using Microsoft.EntityFrameworkCore;
 using OrgManagement.Models;
 using OrgManagement.Data;
 using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.AspNetCore.Authorization;
+using System.Security.Claims;
 
 
 namespace OrgManagement.Controllers
@@ -39,11 +41,16 @@ namespace OrgManagement.Controllers
 
             var activity = await _context.Activities
                 .Include(a => a.CreatedByUser)
-                .Include(a => a.ReviewedByUser)
                 .Include(a => a.EventStatus)
                 .Include(a => a.ApprovalStatus)
                 .FirstOrDefaultAsync(m => m.ActivityID == activityid);
             if (activity == null) return NotFound();
+
+            // Used by the Volunteer buttons in Part 3
+            ViewBag.ParticipantCount = await _context.ActivityParticipants
+                .CountAsync(p => p.ActivityID == activityid);
+            ViewBag.HasJoined = CurrentUserId != null && await _context.ActivityParticipants
+                .AnyAsync(p => p.ActivityID == activityid && p.UserID == CurrentUserId);
 
             return View(activity);
         }
@@ -113,50 +120,56 @@ namespace OrgManagement.Controllers
         }
 
         // GET: Activities/Edit
+        [Authorize(Roles = "OrganizationAdmin")]
         public async Task<IActionResult> Edit(int? activityid)
         {
             if (activityid == null) return NotFound();
 
             var activity = await _context.Activities.FindAsync(activityid);
             if (activity == null) return NotFound();
+            if (activity.CreatedByUserID != CurrentUserId) return Forbid();
 
-            LoadStatusLists(activity);
             return View(activity);
         }
 
-        // POST: Activities/Edit
+        //POST: Actvivties/Edit
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int? activityid, [Bind("ActivityID,CreatedByUserID,ReviewedByUserID,PosterURL,ActivityName,CatchyPhrase,ActivityDate,Description,ContactLink,EventStatusID,ApprovalStatusID,MaxParticipants")] Activity activity)
+        [Authorize(Roles = "OrganizationAdmin")]
+        public async Task<IActionResult> Edit(int? activityid,
+            [Bind("ActivityID,PosterURL,ActivityName,CatchyPhrase,ActivityDate,Description,ContactLink,MaxParticipants")] Activity form)
         {
-            if (activityid != activity.ActivityID) return NotFound();
+            if (activityid != form.ActivityID) return NotFound();
 
-            // Navigation properties aren't posted by the form
+            // These aren't on the form, so don't validate them
             ModelState.Remove(nameof(Activity.CreatedByUser));
             ModelState.Remove(nameof(Activity.ReviewedByUser));
             ModelState.Remove(nameof(Activity.EventStatus));
             ModelState.Remove(nameof(Activity.ApprovalStatus));
 
+            var activity = await _context.Activities.FindAsync(activityid);
+            if (activity == null) return NotFound();
+            if (activity.CreatedByUserID != CurrentUserId) return Forbid();
+
             if (ModelState.IsValid)
             {
-                try
-                {
-                    _context.Update(activity);
-                    await _context.SaveChangesAsync();
-                }
-                catch (DbUpdateConcurrencyException)
-                {
-                    if (!ActivityExists(activity.ActivityID)) return NotFound();
-                    throw;
-                }
+                // Copy only the fields the creator is allowed to change
+                activity.PosterURL = form.PosterURL;
+                activity.ActivityName = form.ActivityName;
+                activity.CatchyPhrase = form.CatchyPhrase;
+                activity.ActivityDate = form.ActivityDate;
+                activity.Description = form.Description;
+                activity.ContactLink = form.ContactLink;
+                activity.MaxParticipants = form.MaxParticipants;
+
+                await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
             }
-
-            LoadStatusLists(activity);
-            return View(activity);
+            return View(form);
         }
 
         // GET: Activities/Delete
+        [Authorize(Roles = "Admin,OrganizationAdmin")]
         public async Task<IActionResult> Delete(int? activityid)
         {
             if (activityid == null) return NotFound();
@@ -167,21 +180,25 @@ namespace OrgManagement.Controllers
                 .FirstOrDefaultAsync(m => m.ActivityID == activityid);
             if (activity == null) return NotFound();
 
+            if (!User.IsInRole("Admin") && activity.CreatedByUserID != CurrentUserId)
+                return Forbid();
+
             return View(activity);
         }
-
 
         // POST: ACTIVITYS/Delete/5
         [HttpPost, ActionName("Delete")]
         [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,OrganizationAdmin")]
         public async Task<IActionResult> DeleteConfirmed(int? activityid)
         {
             var activity = await _context.Activities.FindAsync(activityid);
-            if (activity != null)
-            {
-                _context.Activities.Remove(activity);
-            }
+            if (activity == null) return RedirectToAction(nameof(Index));
 
+            if (!User.IsInRole("Admin") && activity.CreatedByUserID != CurrentUserId)
+                return Forbid();
+
+            _context.Activities.Remove(activity);
             await _context.SaveChangesAsync();
             return RedirectToAction(nameof(Index));
         }
@@ -191,10 +208,29 @@ namespace OrgManagement.Controllers
             return _context.Activities.Any(e => e.ActivityID == activityid);
         }
 
+        private int? CurrentUserId =>
+        int.TryParse(User.FindFirstValue(ClaimTypes.NameIdentifier), out var id) ? id : null;
+
         private void LoadStatusLists(Activity activity)
         {
             ViewData["EventStatusID"] = new SelectList(_context.EventStatuses, "EventStatusID", "StatusType", activity.EventStatusID);
             ViewData["ApprovalStatusID"] = new SelectList(_context.ApprovalStatuses, "ApprovalStatusID", "ApprovalType", activity.ApprovalStatusID);
+        }
+
+        [HttpPost, ValidateAntiForgeryToken]
+        [Authorize(Roles = "Volunteer")]
+        public async Task<IActionResult> Leave(int activityid)
+        {
+            var userId = CurrentUserId!.Value;
+            var row = await _context.ActivityParticipants
+                .FirstOrDefaultAsync(p => p.ActivityID == activityid && p.UserID == userId);
+
+            if (row != null)
+            {
+                _context.ActivityParticipants.Remove(row);
+                await _context.SaveChangesAsync();
+            }
+            return RedirectToAction(nameof(Details), new { activityid });
         }
     }
 }

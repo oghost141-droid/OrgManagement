@@ -46,9 +46,7 @@
                 <td>@item.MaxParticipants</td>
                 <td>@item.EventStatus?.StatusType</td>
                 <td>
-                    <a asp-action="Details" asp-route-activityid="@item.ActivityID">Details</a> |
-                    <a asp-action="Edit" asp-route-activityid="@item.ActivityID">Edit</a> |
-                    <a asp-action="Delete" asp-route-activityid="@item.ActivityID">Delete</a>
+                    <a asp-action="Details" asp-route-activityid="@item.ActivityID">Details</a>
                 </td>
             </tr>
         }
