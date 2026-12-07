@@ -1,0 +1,104 @@
+@model OrgManagement.Models.Activity
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Edit</h1>
+
+<h4>Activity</h4>
+<hr />
+<div class="row">
+    <div class="col-md-4">
+        <form asp-action="Edit">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+            <input type="hidden" asp-for="ActivityID" />
+            <div class="form-group">
+                <label asp-for="CreatedByUserID" class="control-label"></label>
+                <input asp-for="CreatedByUserID" class="form-control" />
+                <span asp-validation-for="CreatedByUserID" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ReviewedByUserID" class="control-label"></label>
+                <input asp-for="ReviewedByUserID" class="form-control" />
+                <span asp-validation-for="ReviewedByUserID" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="PosterURL" class="control-label"></label>
+                <input asp-for="PosterURL" class="form-control" />
+                <span asp-validation-for="PosterURL" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ActivityName" class="control-label"></label>
+                <input asp-for="ActivityName" class="form-control" />
+                <span asp-validation-for="ActivityName" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CatchyPhrase" class="control-label"></label>
+                <input asp-for="CatchyPhrase" class="form-control" />
+                <span asp-validation-for="CatchyPhrase" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ActivityDate" class="control-label"></label>
+                <input asp-for="ActivityDate" class="form-control" />
+                <span asp-validation-for="ActivityDate" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Description" class="control-label"></label>
+                <input asp-for="Description" class="form-control" />
+                <span asp-validation-for="Description" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ContactLink" class="control-label"></label>
+                <input asp-for="ContactLink" class="form-control" />
+                <span asp-validation-for="ContactLink" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EventStatusID" class="control-label"></label>
+                <input asp-for="EventStatusID" class="form-control" />
+                <span asp-validation-for="EventStatusID" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ApprovalStatusID" class="control-label"></label>
+                <input asp-for="ApprovalStatusID" class="form-control" />
+                <span asp-validation-for="ApprovalStatusID" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="MaxParticipants" class="control-label"></label>
+                <input asp-for="MaxParticipants" class="form-control" />
+                <span asp-validation-for="MaxParticipants" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="CreatedByUser" class="control-label"></label>
+                <input asp-for="CreatedByUser" class="form-control" />
+                <span asp-validation-for="CreatedByUser" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ReviewedByUser" class="control-label"></label>
+                <input asp-for="ReviewedByUser" class="form-control" />
+                <span asp-validation-for="ReviewedByUser" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="EventStatus" class="control-label"></label>
+                <input asp-for="EventStatus" class="form-control" />
+                <span asp-validation-for="EventStatus" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="ApprovalStatus" class="control-label"></label>
+                <input asp-for="ApprovalStatus" class="form-control" />
+                <span asp-validation-for="ApprovalStatus" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <input type="submit" value="Save" class="btn btn-primary" />
+            </div>
+        </form>
+    </div>
+</div>
+
+<div>
+    <a asp-action="Index">Back to List</a>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}

@@ -18,6 +18,7 @@
         <a class="status-filter @(current == "Upcoming" ? "active" : "")" asp-action="Index" asp-route-status="Upcoming">Upcoming</a>
         <a class="status-filter @(current == "Ongoing" ? "active" : "")" asp-action="Index" asp-route-status="Ongoing">Ongoing</a>
         <a class="status-filter @(current == "Completed" ? "active" : "")" asp-action="Index" asp-route-status="Completed">Completed</a>
+        <a asp-controller="Activities" asp-action="Create" class="btn btn-primary">New Activity</a>
     </div>
 
     <div class="status-cards">
