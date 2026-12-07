@@ -18,7 +18,7 @@ namespace OrgManagement.Controllers
             _context = context;
         }
 
-        // GET: ACTIVITIES
+        // GET: Activities/Index
         public async Task<IActionResult> Index(string? status)
         {
             var query = _context.Activities
