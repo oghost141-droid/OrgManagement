@@ -430,6 +430,11 @@ ACTIVITIES PAGE
     color: #495057;
 }
 
+.status-cancelled {
+    background-color: #f8d7da;
+    color: #842029;
+} 
+
 /* Activities Page Heading */
 
 .activities-heading {
