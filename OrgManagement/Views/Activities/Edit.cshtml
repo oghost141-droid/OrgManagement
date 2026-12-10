@@ -1,59 +1,154 @@
 @model OrgManagement.Models.Activity
+
 @{
-    ViewData["Title"] = "Edit";
+    ViewData["Title"] = "Edit Activity";
 }
 
-<h1>Edit</h1>
-<hr />
-<div class="row">
-    <div class="col-md-4">
-        <form asp-action="Edit" asp-route-activityid="@Model.ActivityID">
-            <div asp-validation-summary="All" class="text-danger"></div>
-            <input type="hidden" asp-for="ActivityID" />
+<div class="container mt-4">
 
-            <div class="form-group" mb-3>
-                <label asp-for="PosterURL" class="control-label"></label>
-                <input asp-for="PosterURL" class="form-control" />
-                <span asp-validation-for="PosterURL" class="text-danger"></span>
+    <div class="card shadow-sm border-0 mx-auto"
+         style="max-width: 750px;">
+
+        <div class="card-header text-white p-4"
+             style="background: #800000; border-bottom: 4px solid #ffcc00;">
+
+            <h2 class="mb-1">Edit Activity</h2>
+
+            <p class="mb-0">
+                Update your activity information.
+            </p>
+
+        </div>
+
+        <div class="card-body p-4">
+
+            <div class="alert alert-warning">
+                Updating this activity will require
+                another Admin approval.
+                Activities with registered volunteers
+                cannot be edited.
             </div>
-            <div class="form-group" mb-3>
-                <label asp-for="ActivityName" class="control-label"></label>
-                <input asp-for="ActivityName" class="form-control" />
-                <span asp-validation-for="ActivityName" class="text-danger"></span>
-            </div>
-            <div class="form-group" mb-3>
-                <label asp-for="CatchyPhrase" class="control-label"></label>
-                <input asp-for="CatchyPhrase" class="form-control" />
-                <span asp-validation-for="CatchyPhrase" class="text-danger"></span>
-            </div>
-            <div class="form-group" mb-3>
-                <label asp-for="ActivityDate" class="control-label"></label>
-                <input asp-for="ActivityDate" class="form-control" />
-                <span asp-validation-for="ActivityDate" class="text-danger"></span>
-            </div>
-            <div class="form-group" mb-3>
-                <label asp-for="Description" class="control-label"></label>
-                <input asp-for="Description" class="form-control" />
-                <span asp-validation-for="Description" class="text-danger"></span>
-            </div>
-            <div class="form-group" mb-3>
-                <label asp-for="ContactLink" class="control-label"></label>
-                <input asp-for="ContactLink" class="form-control" />
-                <span asp-validation-for="ContactLink" class="text-danger"></span>
-            </div>
-            <div class="form-group" mb-3>
-                <label asp-for="MaxParticipants" class="control-label"></label>
-                <input asp-for="MaxParticipants" class="form-control" />
-                <span asp-validation-for="MaxParticipants" class="text-danger"></span>
-            </div>
-            <div class="form-group mt-3">
-                <input type="submit" value="Save" class="btn btn-primary" />
-                <a class="btn btn-outline-secondary" asp-action="Index">Back to List</a>
-            </div>
-        </form>
+
+            <form asp-action="Edit"
+                  asp-route-activityid="@Model.ActivityID"
+                  method="post">
+
+                <div asp-validation-summary="All"
+                     class="text-danger"></div>
+
+                <input type="hidden"
+                       asp-for="ActivityID" />
+
+                <div class="mb-3">
+                    <label asp-for="PosterURL">
+                        Activity Poster URL
+                    </label>
+
+                    <input asp-for="PosterURL"
+                           class="form-control" />
+
+                    <span asp-validation-for="PosterURL"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ActivityName">
+                        Activity Name
+                    </label>
+
+                    <input asp-for="ActivityName"
+                           class="form-control" />
+
+                    <span asp-validation-for="ActivityName"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="CatchyPhrase">
+                        Catchy Phrase
+                    </label>
+
+                    <input asp-for="CatchyPhrase"
+                           class="form-control" />
+
+                    <span asp-validation-for="CatchyPhrase"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ActivityDate">
+                        Activity Date and Time
+                    </label>
+
+                    <input asp-for="ActivityDate"
+                           type="datetime-local"
+                           class="form-control" />
+
+                    <span asp-validation-for="ActivityDate"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description">
+                        Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="ContactLink">
+                        Contact Information
+                    </label>
+
+                    <input asp-for="ContactLink"
+                           class="form-control" />
+
+                    <span asp-validation-for="ContactLink"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="MaxParticipants">
+                        Maximum Participants
+                    </label>
+
+                    <input asp-for="MaxParticipants"
+                           type="number"
+                           min="1"
+                           class="form-control" />
+
+                    <span asp-validation-for="MaxParticipants"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+
+                    <button type="submit"
+                            class="btn text-white"
+                            style="background: #800000;">
+                        Save and Submit for Reapproval
+                    </button>
+
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary">
+                        Back to List
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
     </div>
-</div>
 
+</div>
 
 @section Scripts {
     @{
