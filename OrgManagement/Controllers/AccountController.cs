@@ -122,7 +122,13 @@ namespace OrgManagement.Controllers
                 principal,
                 properties);
 
-            // Redirect to homepage
+            // Redirect Admin to Admin Dashboard
+            if (roles.Contains("Admin"))
+            {
+                return RedirectToAction("Index", "Admin");
+            }
+
+            // Redirect other users to homepage
             return RedirectToAction("Index", "Home");
         }
 
