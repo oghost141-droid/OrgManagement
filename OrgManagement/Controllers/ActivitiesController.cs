@@ -1,15 +1,19 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.Authorization;
-using System.Security.Claims;
-using OrgManagement.Models;
 using OrgManagement.Data;
+using OrgManagement.Models;
+using SkiaSharp;
+using System.Security.Claims;
 
 namespace OrgManagement.Controllers
 {
     public class ActivitiesController : Controller
     {
         private readonly ApplicationDbContext _context;
+
+        private const long MaxPosterSize = 5 * 1024 * 1024;
 
         public ActivitiesController(ApplicationDbContext context)
         {
@@ -22,12 +26,187 @@ namespace OrgManagement.Controllers
                 User.FindFirstValue(ClaimTypes.NameIdentifier),
                 out var id) ? id : null;
 
+        // Check activity visibility
+        private bool CanViewActivity(
+            int approvalStatusId, int creatorId)
+        {
+            return approvalStatusId == 2 ||
+                User.IsInRole("Admin") ||
+                (User.IsInRole("OrganizationAdmin") &&
+                 creatorId == CurrentUserId);
+        }
+
+        // Validate uploaded poster using SkiaSharp
+        private async Task<(byte[] Data, string ContentType)?>
+            ValidatePosterAsync(IFormFile? posterFile)
+        {
+            if (posterFile == null || posterFile.Length == 0)
+            {
+                ModelState.AddModelError(
+                    "posterFile",
+                    "Please upload an activity poster.");
+
+                return null;
+            }
+
+            if (posterFile.Length > MaxPosterSize)
+            {
+                ModelState.AddModelError(
+                    "posterFile",
+                    "The poster must not exceed 5 MB.");
+
+                return null;
+            }
+
+            var extension = Path.GetExtension(
+                posterFile.FileName).ToLowerInvariant();
+
+            if (extension != ".jpg" &&
+                extension != ".jpeg" &&
+                extension != ".png")
+            {
+                ModelState.AddModelError(
+                    "posterFile",
+                    "Only JPG, JPEG, and PNG files are allowed.");
+
+                return null;
+            }
+
+            using var stream = new MemoryStream();
+
+            await posterFile.CopyToAsync(stream);
+
+            byte[] imageData = stream.ToArray();
+
+            using var data = SKData.CreateCopy(imageData);
+            using var codec = SKCodec.Create(data);
+
+            if (codec == null)
+            {
+                ModelState.AddModelError(
+                    "posterFile",
+                    "Invalid or damaged image.");
+
+                return null;
+            }
+
+            string contentType = codec.EncodedFormat switch
+            {
+                SKEncodedImageFormat.Jpeg => "image/jpeg",
+                SKEncodedImageFormat.Png => "image/png",
+                _ => string.Empty
+            };
+
+            if (string.IsNullOrEmpty(contentType) ||
+                (extension == ".png" &&
+                 contentType != "image/png") ||
+                (extension != ".png" &&
+                 contentType != "image/jpeg"))
+            {
+                ModelState.AddModelError(
+                    "posterFile",
+                    "Invalid image format.");
+
+                return null;
+            }
+
+            if (codec.Info.Width <= 0 ||
+                codec.Info.Height <= 0 ||
+                codec.Info.Width > 4096 ||
+                codec.Info.Height > 4096)
+            {
+                ModelState.AddModelError(
+                    "posterFile",
+                    "Image dimensions must not exceed 4096 x 4096 pixels.");
+
+                return null;
+            }
+
+            var info = new SKImageInfo(
+                codec.Info.Width,
+                codec.Info.Height,
+                SKColorType.Rgba8888,
+                SKAlphaType.Premul);
+
+            using var bitmap = new SKBitmap(info);
+
+            if (bitmap.GetPixels() == IntPtr.Zero)
+            {
+                ModelState.AddModelError(
+                    "posterFile",
+                    "Unable to process the uploaded image.");
+
+                return null;
+            }
+
+            var result = codec.GetPixels(
+                info, bitmap.GetPixels());
+
+            if (result != SKCodecResult.Success)
+            {
+                ModelState.AddModelError(
+                    "posterFile",
+                    "The uploaded image is damaged or invalid.");
+
+                return null;
+            }
+
+            return (imageData, contentType);
+        }
+
+        // Display uploaded poster from database
+        [HttpGet]
+        public async Task<IActionResult> Poster(int activityid)
+        {
+            var poster = await _context.Activities
+                .AsNoTracking()
+                .Where(a => a.ActivityID == activityid)
+                .Select(a => new
+                {
+                    a.PosterImage,
+                    a.PosterContentType,
+                    a.ApprovalStatusID,
+                    a.CreatedByUserID
+                })
+                .FirstOrDefaultAsync();
+
+            if (poster == null)
+                return NotFound();
+
+            if (!CanViewActivity(
+                poster.ApprovalStatusID,
+                poster.CreatedByUserID))
+            {
+                return NotFound();
+            }
+
+            if (poster.PosterImage == null ||
+                poster.PosterImage.Length == 0)
+            {
+                return NotFound();
+            }
+
+            if (poster.PosterContentType != "image/jpeg" &&
+                poster.PosterContentType != "image/png")
+            {
+                return NotFound();
+            }
+
+            Response.Headers["X-Content-Type-Options"] = "nosniff";
+            Response.Headers["Cache-Control"] = "no-store";
+
+            return File(
+                poster.PosterImage,
+                poster.PosterContentType);
+        }
+
         // Display Activities
         public async Task<IActionResult> Index(string? status)
         {
             var query = _context.Activities
                 .Include(a => a.EventStatus)
                 .Include(a => a.ApprovalStatus)
+                .AsNoTracking()
                 .AsQueryable();
 
             if (!User.IsInRole("Admin"))
@@ -75,14 +254,9 @@ namespace OrgManagement.Controllers
             if (activity == null)
                 return NotFound();
 
-            bool isAdmin = User.IsInRole("Admin");
-
-            bool isOwner =
-                User.IsInRole("OrganizationAdmin") &&
-                activity.CreatedByUserID == CurrentUserId;
-
-            if (activity.ApprovalStatusID != 2 &&
-                !isAdmin && !isOwner)
+            if (!CanViewActivity(
+                activity.ApprovalStatusID,
+                activity.CreatedByUserID))
             {
                 return NotFound();
             }
@@ -110,13 +284,15 @@ namespace OrgManagement.Controllers
             return View();
         }
 
-        // Create Activity
+        // Create Activity with poster upload
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "OrganizationAdmin")]
+        [RequestSizeLimit(7 * 1024 * 1024)]
         public async Task<IActionResult> Create(
-            [Bind("PosterURL,ActivityName,CatchyPhrase,ActivityDate,Description,ContactLink,MaxParticipants")]
-            Activity activity)
+            [Bind("ActivityName,CatchyPhrase,ActivityDate,Description,ContactLink,MaxParticipants")]
+            Activity activity,
+            IFormFile? posterFile)
         {
             if (CurrentUserId is not int userId)
                 return Forbid();
@@ -139,6 +315,7 @@ namespace OrgManagement.Controllers
             ModelState.Remove(nameof(Activity.ReviewedByUser));
             ModelState.Remove(nameof(Activity.EventStatus));
             ModelState.Remove(nameof(Activity.ApprovalStatus));
+            ModelState.Remove(nameof(Activity.PosterURL));
 
             if (activity.ActivityDate <= DateTime.Now)
             {
@@ -146,6 +323,16 @@ namespace OrgManagement.Controllers
                     nameof(Activity.ActivityDate),
                     "Activity date must be in the future.");
             }
+
+            var poster = await ValidatePosterAsync(posterFile);
+
+            if (!ModelState.IsValid || poster == null)
+                return View(activity);
+
+            // Store uploaded poster
+            activity.PosterImage = poster.Value.Data;
+            activity.PosterContentType = poster.Value.ContentType;
+            activity.PosterURL = string.Empty;
 
             // Automatically assign creator
             activity.CreatedByUserID = userId;
@@ -155,9 +342,6 @@ namespace OrgManagement.Controllers
             activity.EventStatusID = 1;
             activity.ApprovalStatusID = 1;
             activity.ReviewedByUserID = null;
-
-            if (!ModelState.IsValid)
-                return View(activity);
 
             _context.Activities.Add(activity);
             await _context.SaveChangesAsync();
@@ -190,14 +374,16 @@ namespace OrgManagement.Controllers
             return View(activity);
         }
 
-        // Edit Activity
+        // Edit Activity with optional poster replacement
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "OrganizationAdmin")]
+        [RequestSizeLimit(7 * 1024 * 1024)]
         public async Task<IActionResult> Edit(
             int? activityid,
-            [Bind("ActivityID,PosterURL,ActivityName,CatchyPhrase,ActivityDate,Description,ContactLink,MaxParticipants")]
-            Activity form)
+            [Bind("ActivityID,ActivityName,CatchyPhrase,ActivityDate,Description,ContactLink,MaxParticipants")]
+            Activity form,
+            IFormFile? posterFile)
         {
             if (activityid != form.ActivityID)
                 return NotFound();
@@ -206,6 +392,15 @@ namespace OrgManagement.Controllers
             ModelState.Remove(nameof(Activity.ReviewedByUser));
             ModelState.Remove(nameof(Activity.EventStatus));
             ModelState.Remove(nameof(Activity.ApprovalStatus));
+            ModelState.Remove(nameof(Activity.PosterURL));
+
+            // Validate replacement image if provided
+            (byte[] Data, string ContentType)? poster = null;
+
+            if (posterFile != null)
+            {
+                poster = await ValidatePosterAsync(posterFile);
+            }
 
             await using var transaction =
                 await _context.Database.BeginTransactionAsync(
@@ -245,10 +440,34 @@ namespace OrgManagement.Controllers
                     "Activity date must be in the future.");
             }
 
-            if (!ModelState.IsValid)
-                return View(form);
+            // Require a poster if none exists
+            if (poster == null &&
+                (activity.PosterImage == null ||
+                 activity.PosterImage.Length == 0) &&
+                string.IsNullOrWhiteSpace(activity.PosterURL))
+            {
+                ModelState.AddModelError(
+                    "posterFile",
+                    "Please upload an activity poster.");
+            }
 
-            activity.PosterURL = form.PosterURL;
+            if (!ModelState.IsValid)
+            {
+                form.PosterImage = activity.PosterImage;
+                form.PosterContentType = activity.PosterContentType;
+                form.PosterURL = activity.PosterURL;
+
+                return View(form);
+            }
+
+            // Replace poster only when a new file is uploaded
+            if (poster != null)
+            {
+                activity.PosterImage = poster.Value.Data;
+                activity.PosterContentType = poster.Value.ContentType;
+                activity.PosterURL = string.Empty;
+            }
+
             activity.ActivityName = form.ActivityName;
             activity.CatchyPhrase = form.CatchyPhrase;
             activity.ActivityDate = form.ActivityDate;
@@ -302,6 +521,10 @@ namespace OrgManagement.Controllers
         public async Task<IActionResult> DeleteConfirmed(
             int? activityid)
         {
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             var activity = await _context.Activities
                 .FindAsync(activityid);
 
@@ -329,6 +552,7 @@ namespace OrgManagement.Controllers
 
             _context.Activities.Remove(activity);
             await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
 
             return RedirectToAction(nameof(Index));
         }

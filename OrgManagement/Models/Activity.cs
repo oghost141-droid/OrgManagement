@@ -11,11 +11,19 @@ namespace OrgManagement.Models
 
         public int? ReviewedByUserID { get; set; }
 
-        [Required(ErrorMessage = "A picture describing the Activity is required")]
+        // Retain existing poster URLs
         public string PosterURL { get; set; } = string.Empty;
 
+        // Uploaded poster image
+        public byte[]? PosterImage { get; set; }
+
+        // Image format
+        [StringLength(50)]
+        public string? PosterContentType { get; set; }
+
         [Required(ErrorMessage = "Activity Name must be provided.")]
-        [StringLength(150, MinimumLength = 5, ErrorMessage = "Activity Name must be between 5 and 50 characters")]
+        [StringLength(150, MinimumLength = 5,
+            ErrorMessage = "Activity Name must be between 5 and 150 characters")]
         public string ActivityName { get; set; } = string.Empty;
 
         [Required(ErrorMessage = "A short description about the activity must be provided.")]
@@ -23,10 +31,10 @@ namespace OrgManagement.Models
 
         public DateTime ActivityDate { get; set; }
 
-        [Required (ErrorMessage = "Activity description must be provided.")]
+        [Required(ErrorMessage = "Activity description must be provided.")]
         public string Description { get; set; } = string.Empty;
 
-        [Required (ErrorMessage = "Contact person must be included")]
+        [Required(ErrorMessage = "Contact person must be included")]
         public string ContactLink { get; set; } = string.Empty;
 
         public int EventStatusID { get; set; }
@@ -36,7 +44,7 @@ namespace OrgManagement.Models
         [Range(1, int.MaxValue)]
         public int MaxParticipants { get; set; }
 
-        [Required (ErrorMessage = "Email of the Activity's creator is required.")]
+        [Required(ErrorMessage = "Email of the Activity's creator is required.")]
         public User CreatedByUser { get; set; } = null!;
 
         public User? ReviewedByUser { get; set; }

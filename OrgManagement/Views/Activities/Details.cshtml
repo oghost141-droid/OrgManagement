@@ -2,146 +2,272 @@
 @using System.Security.Claims
 
 @{
-    ViewData["Title"] = "Details";
+    ViewData["Title"] = "Activity Details";
+
+    int participantCount = (int)(ViewBag.ParticipantCount ?? 0);
+
+    int percentage = Model.MaxParticipants > 0
+        ? (int)Math.Min(100, participantCount * 100.0 / Model.MaxParticipants)
+        : 0;
 }
 
-@if (TempData["SuccessMessage"] != null)
-{
-    <div class="alert alert-success">
-        @TempData["SuccessMessage"]
+<div class="card shadow-sm mx-auto my-4"
+     style="max-width:950px; overflow:hidden;">
+
+    <div class="card-header text-white p-4"
+         style="background:#800000; border-bottom:4px solid #ffcc00;">
+
+        <h2 class="mb-1">Activity Details</h2>
+        <p class="mb-0">Campus Organization and Volunteer System</p>
+
     </div>
-}
 
-@if (TempData["ErrorMessage"] != null)
-{
-    <div class="alert alert-danger">
-        @TempData["ErrorMessage"]
+    <div class="card-body p-4">
+
+        @if (TempData["SuccessMessage"] != null)
+        {
+            <div class="alert alert-success">
+                @TempData["SuccessMessage"]
+            </div>
+        }
+
+        @if (TempData["ErrorMessage"] != null)
+        {
+            <div class="alert alert-danger">
+                @TempData["ErrorMessage"]
+            </div>
+        }
+
+        <!-- Activity Poster -->
+        <div class="text-center mb-4">
+
+            @if (Model.PosterImage != null &&
+                 Model.PosterImage.Length > 0)
+            {
+                <img src="@Url.Action("Poster", "Activities",
+                          new { activityid = Model.ActivityID })"
+                     alt="Activity Poster"
+                     class="img-fluid rounded shadow-sm"
+                     style="max-height:450px; width:100%; object-fit:contain;" />
+            }
+            else if (!string.IsNullOrWhiteSpace(Model.PosterURL))
+            {
+                <img src="@Model.PosterURL"
+                     alt="Existing Activity Poster"
+                     class="img-fluid rounded shadow-sm"
+                     style="max-height:450px; width:100%; object-fit:contain;"
+                     referrerpolicy="no-referrer" />
+            }
+            else
+            {
+                <div class="bg-light border rounded p-5 text-muted">
+                    No activity poster available.
+                </div>
+            }
+
+        </div>
+
+        <!-- Activity Title -->
+        <h1 class="fw-bold" style="color:#800000;">
+            @Model.ActivityName
+        </h1>
+
+        <p class="text-muted">
+            <em>@Model.CatchyPhrase</em>
+        </p>
+
+        <!-- Status Badges -->
+        <div class="mb-3">
+
+            @if (Model.EventStatusID == 1)
+            {
+                <span class="badge bg-warning text-dark">
+                    Upcoming
+                </span>
+            }
+            else if (Model.EventStatusID == 2)
+            {
+                <span class="badge bg-success">
+                    Ongoing
+                </span>
+            }
+            else if (Model.EventStatusID == 3)
+            {
+                <span class="badge bg-secondary">
+                    Completed
+                </span>
+            }
+            else if (Model.EventStatusID == 4)
+            {
+                <span class="badge bg-danger">
+                    Cancelled
+                </span>
+            }
+
+            @if (Model.ApprovalStatusID == 1)
+            {
+                <span class="badge bg-warning text-dark">
+                    Pending Approval
+                </span>
+            }
+            else if (Model.ApprovalStatusID == 2)
+            {
+                <span class="badge bg-success">
+                    Approved
+                </span>
+            }
+            else if (Model.ApprovalStatusID == 3)
+            {
+                <span class="badge bg-danger">
+                    Rejected
+                </span>
+            }
+
+        </div>
+
+        <hr />
+
+        <!-- Activity Information -->
+        <dl class="row">
+
+            <dt class="col-sm-3">Date and Time</dt>
+            <dd class="col-sm-9">
+                @Model.ActivityDate.ToString("MMM d, yyyy h:mm tt")
+            </dd>
+
+                <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9" style="white-space:pre-wrap;">@Model.Description</dd>
+
+            <dt class="col-sm-3">Contact Information</dt>
+            <dd class="col-sm-9">
+                @Model.ContactLink
+            </dd>
+
+            <dt class="col-sm-3">Created By</dt>
+            <dd class="col-sm-9">
+                @Model.CreatedByUser?.UserName
+            </dd>
+
+        </dl>
+
+        <!-- Participant Progress -->
+        <div class="bg-light border rounded p-3 mb-4">
+
+            <div class="d-flex justify-content-between mb-2">
+
+                <strong>Registered Volunteers</strong>
+
+                <strong style="color:#800000;">
+                    @participantCount / @Model.MaxParticipants
+                </strong>
+
+            </div>
+
+            <div class="progress" style="height:12px;">
+
+                <div class="progress-bar"
+                     role="progressbar"
+                     style="width:@(percentage)%; background:#800000;"
+                     aria-valuenow="@percentage"
+                     aria-valuemin="0"
+                     aria-valuemax="100"
+                     aria-label="Registration capacity">
+                </div>
+
+            </div>
+
+            <small class="text-muted">
+                @Math.Max(0, Model.MaxParticipants - participantCount)
+                remaining slots
+            </small>
+
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="d-flex flex-wrap gap-2">
+
+            <!-- Admin Actions -->
+            @if (User.IsInRole("Admin"))
+            {
+                <a class="btn btn-outline-danger"
+                   asp-action="Delete"
+                   asp-route-activityid="@Model.ActivityID">
+                    Delete
+                </a>
+            }
+
+            <!-- Organization Admin Actions -->
+            @if (User.IsInRole("OrganizationAdmin") &&
+                Model.CreatedByUserID.ToString() ==
+                User.FindFirstValue(ClaimTypes.NameIdentifier))
+            {
+                <a class="btn btn-primary"
+                   asp-action="Edit"
+                   asp-route-activityid="@Model.ActivityID">
+                    Edit
+                </a>
+
+                <a class="btn btn-outline-danger"
+                   asp-action="Delete"
+                   asp-route-activityid="@Model.ActivityID">
+                    Delete
+                </a>
+            }
+
+            <!-- Volunteer Actions -->
+            @if (User.IsInRole("Volunteer"))
+            {
+                @if (ViewBag.HasJoined == true)
+                {
+                    <form asp-action="Leave"
+                          asp-route-activityid="@Model.ActivityID"
+                          method="post"
+                          class="d-inline">
+
+                        <button type="submit"
+                                class="btn btn-warning">
+                            Leave Activity
+                        </button>
+
+                    </form>
+                }
+                else if (Model.ApprovalStatusID != 2 ||
+                         Model.EventStatusID != 1 ||
+                         Model.ActivityDate <= DateTime.Now)
+                {
+                    <button class="btn btn-secondary" disabled>
+                        Registration Unavailable
+                    </button>
+                }
+                else if (participantCount >= Model.MaxParticipants)
+                {
+                    <button class="btn btn-secondary" disabled>
+                        Activity Full
+                    </button>
+                }
+                else
+                {
+                    <form asp-action="Join"
+                          asp-route-activityid="@Model.ActivityID"
+                          method="post"
+                          class="d-inline">
+
+                        <button type="submit"
+                                class="btn btn-success">
+                            Join Activity
+                        </button>
+
+                    </form>
+                }
+            }
+
+            <a class="btn btn-outline-secondary"
+               asp-action="Index">
+                Back to List
+            </a>
+
+        </div>
+
     </div>
-}
 
-<h1>@Model.ActivityName</h1>
-
-<p>
-    <em>@Model.CatchyPhrase</em>
-</p>
-
-<hr />
-
-<dl class="row">
-
-    <dt class="col-sm-3">Date</dt>
-    <dd class="col-sm-9">
-        @Model.ActivityDate.ToString("MMM d, yyyy h:mm tt")
-    </dd>
-
-    <dt class="col-sm-3">Description</dt>
-    <dd class="col-sm-9">
-        @Model.Description
-    </dd>
-
-    <dt class="col-sm-3">Contact</dt>
-    <dd class="col-sm-9">
-        @Model.ContactLink
-    </dd>
-
-    <dt class="col-sm-3">Participants</dt>
-    <dd class="col-sm-9">
-        @ViewBag.ParticipantCount / @Model.MaxParticipants
-    </dd>
-
-    <dt class="col-sm-3">Event Status</dt>
-    <dd class="col-sm-9">
-        @Model.EventStatus?.StatusType
-    </dd>
-
-    <dt class="col-sm-3">Approval</dt>
-    <dd class="col-sm-9">
-        @Model.ApprovalStatus?.ApprovalType
-    </dd>
-
-    <dt class="col-sm-3">Created By</dt>
-    <dd class="col-sm-9">
-        @Model.CreatedByUser?.UserName
-    </dd>
-
-</dl>
-
-<!-- Admin Actions -->
-@if (User.IsInRole("Admin"))
-{
-    <a class="btn btn-outline-danger"
-       asp-action="Delete"
-       asp-route-activityid="@Model.ActivityID">
-        Delete
-    </a>
-}
-
-<!-- Organization Admin Actions -->
-@if (User.IsInRole("OrganizationAdmin") &&
-    Model.CreatedByUserID.ToString() ==
-    User.FindFirstValue(ClaimTypes.NameIdentifier))
-{
-    <a class="btn btn-primary"
-       asp-action="Edit"
-       asp-route-activityid="@Model.ActivityID">
-        Edit
-    </a>
-
-    <a class="btn btn-outline-danger"
-       asp-action="Delete"
-       asp-route-activityid="@Model.ActivityID">
-        Delete
-    </a>
-}
-
-<!-- Volunteer Actions -->
-@if (User.IsInRole("Volunteer"))
-{
-    @if ((bool)ViewBag.HasJoined)
-    {
-        <form asp-action="Leave"
-              asp-route-activityid="@Model.ActivityID"
-              method="post"
-              class="d-inline">
-
-            <button type="submit"
-                    class="btn btn-warning">
-                Leave
-            </button>
-
-        </form>
-    }
-    else if (Model.ApprovalStatusID != 2 ||
-             Model.EventStatusID != 1 ||
-             Model.ActivityDate <= DateTime.Now)
-    {
-        <button class="btn btn-secondary" disabled>
-            Registration Unavailable
-        </button>
-    }
-    else if ((int)ViewBag.ParticipantCount >= Model.MaxParticipants)
-    {
-        <button class="btn btn-secondary" disabled>
-            Activity Full
-        </button>
-    }
-    else
-    {
-        <form asp-action="Join"
-              asp-route-activityid="@Model.ActivityID"
-              method="post"
-              class="d-inline">
-
-            <button type="submit"
-                    class="btn btn-success">
-                Join
-            </button>
-
-        </form>
-    }
-}
-
-<a class="btn btn-outline-secondary d-inline"
-   asp-action="Index">
-    Back to List
-</a>
+</div>

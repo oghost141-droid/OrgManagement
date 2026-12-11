@@ -62,6 +62,13 @@ namespace OrgManagement.Migrations
                     b.Property<int>("MaxParticipants")
                         .HasColumnType("int");
 
+                    b.Property<string>("PosterContentType")
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.Property<byte[]>("PosterImage")
+                        .HasColumnType("varbinary(max)");
+
                     b.Property<string>("PosterURL")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
