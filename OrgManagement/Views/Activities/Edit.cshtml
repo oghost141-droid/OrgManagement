@@ -4,147 +4,184 @@
     ViewData["Title"] = "Edit Activity";
 }
 
-<div class="container mt-4">
+<div class="card shadow-sm mx-auto my-4"
+     style="max-width: 750px;">
 
-    <div class="card shadow-sm border-0 mx-auto"
-         style="max-width: 750px;">
+    <div class="card-header text-white p-4"
+         style="background:#800000; border-bottom:4px solid #ffcc00;">
 
-        <div class="card-header text-white p-4"
-             style="background: #800000; border-bottom: 4px solid #ffcc00;">
+        <h2>Edit Activity</h2>
+        <p class="mb-0">
+            Update your activity information.
+        </p>
 
-            <h2 class="mb-1">Edit Activity</h2>
+    </div>
 
-            <p class="mb-0">
-                Update your activity information.
-            </p>
+    <div class="card-body p-4">
 
+        <div class="alert alert-warning">
+            Updating this activity will require another Admin approval.
+            Activities with registered volunteers cannot be edited.
         </div>
 
-        <div class="card-body p-4">
+        <form asp-controller="Activities"
+              asp-action="Edit"
+              asp-route-activityid="@Model.ActivityID"
+              method="post"
+              enctype="multipart/form-data">
 
-            <div class="alert alert-warning">
-                Updating this activity will require
-                another Admin approval.
-                Activities with registered volunteers
-                cannot be edited.
+            <div asp-validation-summary="All"
+                 class="text-danger"></div>
+
+            <input type="hidden" asp-for="ActivityID" />
+
+            <!-- Current Poster -->
+            <div class="mb-3">
+
+                <label class="form-label fw-bold">
+                    Current Activity Poster
+                </label>
+
+                @if (Model.PosterImage != null &&
+                     Model.PosterImage.Length > 0)
+                {
+                    <div>
+                        <img src="@Url.Action("Poster", "Activities",
+                                  new { activityid = Model.ActivityID })"
+                             alt="Current Activity Poster"
+                             class="img-fluid rounded"
+                             style="max-height:300px;" />
+                    </div>
+                }
+                else if (!string.IsNullOrWhiteSpace(Model.PosterURL))
+                {
+                    <div>
+                        <img src="@Model.PosterURL"
+                             alt="Existing Activity Poster"
+                             class="img-fluid rounded"
+                             style="max-height:300px;" />
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted">
+                        No poster available.
+                    </p>
+                }
+
             </div>
 
-            <form asp-action="Edit"
-                  asp-route-activityid="@Model.ActivityID"
-                  method="post">
+            <!-- Replace Poster -->
+            <div class="mb-3">
 
-                <div asp-validation-summary="All"
-                     class="text-danger"></div>
+                <label for="posterFile"
+                       class="form-label fw-bold">
+                    Replace Activity Poster
+                </label>
 
-                <input type="hidden"
-                       asp-for="ActivityID" />
+                <input type="file"
+                       name="posterFile"
+                       id="posterFile"
+                       class="form-control"
+                       accept=".jpg,.jpeg,.png" />
 
-                <div class="mb-3">
-                    <label asp-for="PosterURL">
-                        Activity Poster URL
-                    </label>
+                <small class="text-muted">
+                    JPG, JPEG, or PNG only. Maximum 5 MB.
+                    Leave empty to retain the existing poster.
+                </small>
 
-                    <input asp-for="PosterURL"
-                           class="form-control" />
+                @Html.ValidationMessage("posterFile", "",
+                    new { @class = "text-danger" })
 
-                    <span asp-validation-for="PosterURL"
-                          class="text-danger"></span>
-                </div>
+                <img id="posterPreview"
+                     alt="New Poster Preview"
+                     class="img-fluid rounded mt-3"
+                     style="display:none; max-height:300px;" />
 
-                <div class="mb-3">
-                    <label asp-for="ActivityName">
-                        Activity Name
-                    </label>
+            </div>
 
-                    <input asp-for="ActivityName"
-                           class="form-control" />
+            <div class="mb-3">
+                <label asp-for="ActivityName"
+                       class="form-label">Activity Name</label>
 
-                    <span asp-validation-for="ActivityName"
-                          class="text-danger"></span>
-                </div>
+                <input asp-for="ActivityName"
+                       class="form-control" />
 
-                <div class="mb-3">
-                    <label asp-for="CatchyPhrase">
-                        Catchy Phrase
-                    </label>
+                <span asp-validation-for="ActivityName"
+                      class="text-danger"></span>
+            </div>
 
-                    <input asp-for="CatchyPhrase"
-                           class="form-control" />
+            <div class="mb-3">
+                <label asp-for="CatchyPhrase"
+                       class="form-label">Catchy Phrase</label>
 
-                    <span asp-validation-for="CatchyPhrase"
-                          class="text-danger"></span>
-                </div>
+                <input asp-for="CatchyPhrase"
+                       class="form-control" />
 
-                <div class="mb-3">
-                    <label asp-for="ActivityDate">
-                        Activity Date and Time
-                    </label>
+                <span asp-validation-for="CatchyPhrase"
+                      class="text-danger"></span>
+            </div>
 
-                    <input asp-for="ActivityDate"
-                           type="datetime-local"
-                           class="form-control" />
+            <div class="mb-3">
+                <label asp-for="ActivityDate"
+                       class="form-label">Activity Date and Time</label>
 
-                    <span asp-validation-for="ActivityDate"
-                          class="text-danger"></span>
-                </div>
+                <input asp-for="ActivityDate"
+                       type="datetime-local"
+                       class="form-control" />
 
-                <div class="mb-3">
-                    <label asp-for="Description">
-                        Description
-                    </label>
+                <span asp-validation-for="ActivityDate"
+                      class="text-danger"></span>
+            </div>
 
-                    <textarea asp-for="Description"
-                              class="form-control"
-                              rows="4"></textarea>
+            <div class="mb-3">
+                <label asp-for="Description"
+                       class="form-label"></label>
 
-                    <span asp-validation-for="Description"
-                          class="text-danger"></span>
-                </div>
+                <textarea asp-for="Description"
+                          class="form-control"
+                          rows="4"></textarea>
 
-                <div class="mb-3">
-                    <label asp-for="ContactLink">
-                        Contact Information
-                    </label>
+                <span asp-validation-for="Description"
+                      class="text-danger"></span>
+            </div>
 
-                    <input asp-for="ContactLink"
-                           class="form-control" />
+            <div class="mb-3">
+                <label asp-for="ContactLink"
+                       class="form-label">Contact Information</label>
 
-                    <span asp-validation-for="ContactLink"
-                          class="text-danger"></span>
-                </div>
+                <input asp-for="ContactLink"
+                       class="form-control" />
 
-                <div class="mb-3">
-                    <label asp-for="MaxParticipants">
-                        Maximum Participants
-                    </label>
+                <span asp-validation-for="ContactLink"
+                      class="text-danger"></span>
+            </div>
 
-                    <input asp-for="MaxParticipants"
-                           type="number"
-                           min="1"
-                           class="form-control" />
+            <div class="mb-3">
+                <label asp-for="MaxParticipants"
+                       class="form-label">Maximum Participants</label>
 
-                    <span asp-validation-for="MaxParticipants"
-                          class="text-danger"></span>
-                </div>
+                <input asp-for="MaxParticipants"
+                       type="number"
+                       min="1"
+                       class="form-control" />
 
-                <div class="d-flex gap-2 mt-4">
+                <span asp-validation-for="MaxParticipants"
+                      class="text-danger"></span>
+            </div>
 
-                    <button type="submit"
-                            class="btn text-white"
-                            style="background: #800000;">
-                        Save and Submit for Reapproval
-                    </button>
+            <button type="submit"
+                    class="btn text-white"
+                    style="background:#800000;">
+                Save and Submit for Reapproval
+            </button>
 
-                    <a asp-action="Index"
-                       class="btn btn-outline-secondary">
-                        Back to List
-                    </a>
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Back to List
+            </a>
 
-                </div>
-
-            </form>
-
-        </div>
+        </form>
 
     </div>
 
@@ -154,4 +191,50 @@
     @{
         await Html.RenderPartialAsync("_ValidationScriptsPartial");
     }
+
+    <script>
+        (() => {
+            const posterInput = document.getElementById("posterFile");
+            const preview = document.getElementById("posterPreview");
+
+            if (!(posterInput instanceof HTMLInputElement) ||
+                !(preview instanceof HTMLImageElement)) {
+                return;
+            }
+
+            /** @@type {string | null} */
+            let previewUrl = null;
+
+            posterInput.addEventListener("change", () => {
+
+                if (previewUrl) {
+                    URL.revokeObjectURL(previewUrl);
+                    previewUrl = null;
+                }
+
+                preview.removeAttribute("src");
+                preview.style.display = "none";
+
+                const file = posterInput.files?.[0];
+
+                if (!file) return;
+
+                if (!["image/jpeg", "image/png"].includes(file.type)) {
+                    alert("Only JPG, JPEG, and PNG files are allowed.");
+                    posterInput.value = "";
+                    return;
+                }
+
+                if (file.size > 5 * 1024 * 1024) {
+                    alert("Image must not exceed 5 MB.");
+                    posterInput.value = "";
+                    return;
+                }
+
+                previewUrl = URL.createObjectURL(file);
+                preview.src = previewUrl;
+                preview.style.display = "block";
+            });
+        })();
+    </script>
 }
