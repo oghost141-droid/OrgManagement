@@ -8,7 +8,7 @@ namespace OrgManagement.Models
         public int ActivityID { get; set; }
 
         public int CreatedByUserID { get; set; }
-
+        public int? OrganizationID { get; set; }
         public int? ReviewedByUserID { get; set; }
 
         // Retain existing poster URLs
@@ -52,5 +52,7 @@ namespace OrgManagement.Models
         public EventStatus EventStatus { get; set; } = null!;
 
         public ApprovalStatus ApprovalStatus { get; set; } = null!;
+
+        public Organization? Organization { get; set; }
     }
 }

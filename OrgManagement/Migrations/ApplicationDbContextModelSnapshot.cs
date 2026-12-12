@@ -62,6 +62,9 @@ namespace OrgManagement.Migrations
                     b.Property<int>("MaxParticipants")
                         .HasColumnType("int");
 
+                    b.Property<int?>("OrganizationID")
+                        .HasColumnType("int");
+
                     b.Property<string>("PosterContentType")
                         .HasMaxLength(50)
                         .HasColumnType("nvarchar(50)");
@@ -83,6 +86,8 @@ namespace OrgManagement.Migrations
                     b.HasIndex("CreatedByUserID");
 
                     b.HasIndex("EventStatusID");
+
+                    b.HasIndex("OrganizationID");
 
                     b.HasIndex("ReviewedByUserID");
 
@@ -188,6 +193,42 @@ namespace OrgManagement.Migrations
                         });
                 });
 
+            modelBuilder.Entity("OrgManagement.Models.Organization", b =>
+                {
+                    b.Property<int>("OrganizationID")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("OrganizationID"));
+
+                    b.Property<string>("Acronym")
+                        .HasMaxLength(30)
+                        .HasColumnType("nvarchar(30)");
+
+                    b.Property<string>("Category")
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
+
+                    b.Property<string>("Description")
+                        .HasMaxLength(1000)
+                        .HasColumnType("nvarchar(1000)");
+
+                    b.Property<string>("LogoURL")
+                        .HasColumnType("nvarchar(max)");
+
+                    b.Property<string>("OrganizationName")
+                        .IsRequired()
+                        .HasMaxLength(150)
+                        .HasColumnType("nvarchar(150)");
+
+                    b.HasKey("OrganizationID");
+
+                    b.HasIndex("OrganizationName")
+                        .IsUnique();
+
+                    b.ToTable("Organizations", (string)null);
+                });
+
             modelBuilder.Entity("OrgManagement.Models.Role", b =>
                 {
                     b.Property<int>("RoleID")
@@ -239,6 +280,9 @@ namespace OrgManagement.Migrations
                         .HasMaxLength(256)
                         .HasColumnType("nvarchar(256)");
 
+                    b.Property<int?>("OrganizationID")
+                        .HasColumnType("int");
+
                     b.Property<string>("PasswordHash")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
@@ -252,6 +296,8 @@ namespace OrgManagement.Migrations
 
                     b.HasIndex("Email")
                         .IsUnique();
+
+                    b.HasIndex("OrganizationID");
 
                     b.HasIndex("UserName")
                         .IsUnique();
@@ -303,6 +349,11 @@ namespace OrgManagement.Migrations
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
+                    b.HasOne("OrgManagement.Models.Organization", "Organization")
+                        .WithMany("Activities")
+                        .HasForeignKey("OrganizationID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
                     b.HasOne("OrgManagement.Models.User", "ReviewedByUser")
                         .WithMany()
                         .HasForeignKey("ReviewedByUserID")
@@ -313,6 +364,8 @@ namespace OrgManagement.Migrations
                     b.Navigation("CreatedByUser");
 
                     b.Navigation("EventStatus");
+
+                    b.Navigation("Organization");
 
                     b.Navigation("ReviewedByUser");
                 });
@@ -336,6 +389,16 @@ namespace OrgManagement.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("OrgManagement.Models.User", b =>
+                {
+                    b.HasOne("OrgManagement.Models.Organization", "Organization")
+                        .WithMany()
+                        .HasForeignKey("OrganizationID")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.Navigation("Organization");
+                });
+
             modelBuilder.Entity("OrgManagement.Models.UserRole", b =>
                 {
                     b.HasOne("OrgManagement.Models.Role", "Role")
@@ -353,6 +416,11 @@ namespace OrgManagement.Migrations
                     b.Navigation("Role");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("OrgManagement.Models.Organization", b =>
+                {
+                    b.Navigation("Activities");
                 });
 #pragma warning restore 612, 618
         }

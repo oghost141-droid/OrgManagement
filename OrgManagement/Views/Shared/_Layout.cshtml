@@ -1,5 +1,7 @@
-﻿<!DOCTYPE html>
+﻿
+<!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -21,9 +23,10 @@
         <!-- University Header -->
         <div class="pup-header">
             <div class="container d-flex align-items-center py-3">
+
                 <img src="~/image/pup-logo.png"
-                alt="PUP Logo"
-                class="pup-logo" />
+                     alt="PUP Logo"
+                     class="pup-logo" />
 
                 <a asp-controller="Home"
                    asp-action="Index"
@@ -70,6 +73,7 @@
 
                     <ul class="navbar-nav me-auto">
 
+                        <!-- Home -->
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-controller="Home"
@@ -78,6 +82,7 @@
                             </a>
                         </li>
 
+                        <!-- Activities -->
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-controller="Activities"
@@ -86,6 +91,16 @@
                             </a>
                         </li>
 
+                        <!-- Organizations -->
+                        <li class="nav-item">
+                            <a class="nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Organizations" ? "active" : "")"
+                               asp-controller="Organizations"
+                               asp-action="Index">
+                                Organizations
+                            </a>
+                        </li>
+
+                        <!-- Privacy -->
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-controller="Home"
@@ -94,6 +109,7 @@
                             </a>
                         </li>
 
+                        <!-- About -->
                         <li class="nav-item">
                             <a class="nav-link"
                                asp-controller="Home"
@@ -104,6 +120,7 @@
 
                     </ul>
 
+                    <!-- Admin Dashboard -->
                     @if (User.IsInRole("Admin"))
                     {
                         <a class="nav-link text-white"
@@ -132,15 +149,15 @@
                                 }
                                 else if (User.IsInRole("OrganizationAdmin"))
                                 {
-                                <span class="badge bg-light text-dark">
-                                    Organization Admin
-                                </span>
+                                    <span class="badge bg-light text-dark">
+                                        Organization Admin
+                                    </span>
                                 }
                                 else if (User.IsInRole("Volunteer"))
                                 {
-                                <span class="badge bg-success">
-                                    Volunteer
-                                </span>
+                                    <span class="badge bg-success">
+                                        Volunteer
+                                    </span>
                                 }
 
                             </div>
@@ -245,4 +262,5 @@
     @await RenderSectionAsync("Scripts", required: false)
 
 </body>
+
 </html>

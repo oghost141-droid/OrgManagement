@@ -1,4 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿
+using Microsoft.EntityFrameworkCore;
 using OrgManagement.Models;
 
 namespace OrgManagement.Data
@@ -19,6 +20,9 @@ namespace OrgManagement.Data
         public DbSet<EventStatus> EventStatuses { get; set; }
         public DbSet<ApprovalStatus> ApprovalStatuses { get; set; }
 
+        // Organizations
+        public DbSet<Organization> Organizations { get; set; }
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
@@ -32,6 +36,7 @@ namespace OrgManagement.Data
                 .ToTable("ActivityParticipants");
             modelBuilder.Entity<EventStatus>().ToTable("EventStatuses");
             modelBuilder.Entity<ApprovalStatus>().ToTable("ApprovalStatuses");
+            modelBuilder.Entity<Organization>().ToTable("Organizations");
 
             // Activity creator relationship
             modelBuilder.Entity<Activity>()
@@ -46,6 +51,25 @@ namespace OrgManagement.Data
                 .WithMany()
                 .HasForeignKey(a => a.ReviewedByUserID)
                 .OnDelete(DeleteBehavior.Restrict);
+
+            // Organization and Activity relationship
+            modelBuilder.Entity<Activity>()
+                .HasOne(a => a.Organization)
+                .WithMany(o => o.Activities)
+                .HasForeignKey(a => a.OrganizationID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Organization and User relationship
+            modelBuilder.Entity<User>()
+                .HasOne(u => u.Organization)
+                .WithMany()
+                .HasForeignKey(u => u.OrganizationID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // Prevent duplicate organizations
+            modelBuilder.Entity<Organization>()
+                .HasIndex(o => o.OrganizationName)
+                .IsUnique();
 
             // Prevent duplicate accounts
             modelBuilder.Entity<User>()
