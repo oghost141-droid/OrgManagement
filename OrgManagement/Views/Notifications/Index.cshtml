@@ -1,0 +1,108 @@
+﻿@model IEnumerable<OrgManagement.Models.Notification>
+
+@{
+    ViewData["Title"] = "Notifications";
+}
+
+<div class="container py-4">
+
+    <div class="d-flex justify-content-between
+        align-items-center mb-4">
+
+        <div>
+            <h2 style="color:#800000;">
+                Notifications
+            </h2>
+
+            <p class="text-muted">
+                Stay updated on your volunteer activities.
+            </p>
+        </div>
+
+        <form asp-action="MarkAllAsRead" method="post">
+            <button class="btn btn-outline-secondary">
+                Mark all as read
+            </button>
+        </form>
+
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="card text-center p-5">
+            <h5>No notifications yet</h5>
+
+            <p class="text-muted">
+                Activity updates will appear here.
+            </p>
+        </div>
+    }
+
+    @foreach (var notification in Model)
+    {
+        <div class="card notification-card mb-3
+            @(!notification.IsRead
+    ? "notification-unread" : "")">
+
+            <div class="card-body">
+
+                <div class="d-flex justify-content-between">
+
+                    <span class="badge bg-secondary">
+                        @notification.Type
+                    </span>
+
+                    @if (!notification.IsRead)
+                    {
+                        <span class="badge bg-danger">
+                            New
+                        </span>
+                    }
+
+                </div>
+
+                <p class="mt-3 mb-2 fw-semibold">
+                    @notification.Message
+                </p>
+
+                <small class="text-muted">
+                    @(notification.CreatedAt.AddHours(8).ToString("MMM dd, yyyy h:mm tt")) PHT
+                </small>
+
+                <div class="d-flex gap-2 mt-3">
+
+                    @if (notification.ActivityID.HasValue)
+                    {
+                        <a asp-controller="Activities"
+                           asp-action="Details"
+                           asp-route-activityid="@notification.ActivityID"
+                           class="btn btn-sm btn-outline-primary">
+                            View Activity
+                        </a>
+                    }
+
+                    @if (!notification.IsRead)
+                    {
+                        <form asp-action="MarkAsRead"
+                              method="post">
+
+                            <input type="hidden"
+                                   name="id"
+                                   value="@notification.NotificationID" />
+
+                            <button type="submit"
+                                    class="btn btn-sm
+                                btn-outline-secondary">
+                                Mark as read
+                            </button>
+
+                        </form>
+                    }
+
+                </div>
+
+            </div>
+        </div>
+    }
+
+</div>

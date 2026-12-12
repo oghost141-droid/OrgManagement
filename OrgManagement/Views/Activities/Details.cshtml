@@ -103,6 +103,12 @@
                     Cancelled
                 </span>
             }
+            else if (Model.EventStatusID == 5)
+            {
+                <span class="badge bg-warning text-dark">
+                    Postponed
+                </span>
+            }
 
             @if (Model.ApprovalStatusID == 1)
             {
@@ -182,6 +188,72 @@
             </small>
 
         </div>
+
+        @if ((User.IsInRole("Admin") ||
+    (User.IsInRole("OrganizationAdmin") &&
+     Model.CreatedByUserID.ToString() ==
+     User.FindFirstValue(ClaimTypes.NameIdentifier))) &&
+    Model.ApprovalStatusID == 2 &&
+    Model.EventStatusID != 3 &&
+    Model.EventStatusID != 4)
+        {
+            <div class="card mb-4">
+                <div class="card-body">
+
+                    <h5>Manage Activity Status</h5>
+
+                    <form asp-controller="Activities"
+                          asp-action="UpdateActivityStatus"
+                          method="post">
+
+                        <input type="hidden"
+                               name="activityid"
+                               value="@Model.ActivityID" />
+
+                        <div class="mb-3">
+                            <label class="form-label">
+                                New Schedule (for rescheduling)
+                            </label>
+
+                            <input type="datetime-local"
+                                   name="newDate"
+                                   class="form-control" />
+                        </div>
+
+                        @if (Model.EventStatusID == 1)
+                        {
+                            <button type="submit"
+                                    name="updateType"
+                                    value="Postponed"
+                                    class="btn btn-warning">
+                                Postpone
+                            </button>
+                        }
+
+                        @if (Model.EventStatusID == 1 ||
+                             Model.EventStatusID == 5)
+                        {
+                            <button type="submit"
+                                    name="updateType"
+                                    value="Rescheduled"
+                                    class="btn btn-primary">
+                                Reschedule
+                            </button>
+                        }
+
+                        <button type="submit"
+                                name="updateType"
+                                value="Cancelled"
+                                class="btn btn-danger"
+                                onclick="return confirm(
+                            'Cancel this activity and notify volunteers?');">
+                            Cancel Activity
+                        </button>
+
+                    </form>
+                </div>
+            </div>
+        }
 
         <!-- Action Buttons -->
         <div class="d-flex flex-wrap gap-2">

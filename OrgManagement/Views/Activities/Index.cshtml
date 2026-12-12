@@ -39,6 +39,13 @@
             Cancelled
         </a>
 
+        <a class="status-filter @(current == "Postponed"
+           ? "active" : "")"
+           asp-action="Index"
+           asp-route-status="Postponed">
+            Postponed
+        </a>
+
     </div>
 
     <!-- Create Activity Button -->

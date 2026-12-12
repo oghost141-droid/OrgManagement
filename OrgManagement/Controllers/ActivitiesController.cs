@@ -6,18 +6,23 @@ using OrgManagement.Data;
 using OrgManagement.Models;
 using SkiaSharp;
 using System.Security.Claims;
+using OrgManagement.Services;
 
 namespace OrgManagement.Controllers
 {
     public class ActivitiesController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly NotificationService _notificationService;
 
         private const long MaxPosterSize = 5 * 1024 * 1024;
 
-        public ActivitiesController(ApplicationDbContext context)
+        public ActivitiesController(
+            ApplicationDbContext context,
+            NotificationService notificationService)
         {
             _context = context;
+            _notificationService = notificationService;
         }
 
         // Current logged-in user
@@ -624,6 +629,13 @@ namespace OrgManagement.Controllers
                     UserID = userId
                 });
 
+            _notificationService.NotifyUser(
+    userId,
+    activityid,
+    $"You successfully joined {activity.ActivityName}.",
+    "Joined"
+);
+
             try
             {
                 await _context.SaveChangesAsync();
@@ -653,7 +665,12 @@ namespace OrgManagement.Controllers
             if (CurrentUserId is not int userId)
                 return Forbid();
 
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
             var row = await _context.ActivityParticipants
+                .Include(p => p.Activity)
                 .FirstOrDefaultAsync(p =>
                     p.ActivityID == activityid &&
                     p.UserID == userId);
@@ -661,11 +678,21 @@ namespace OrgManagement.Controllers
             if (row != null)
             {
                 _context.ActivityParticipants.Remove(row);
+
+                _notificationService.NotifyUser(
+                    userId,
+                    activityid,
+                    $"You have left {row.Activity.ActivityName}.",
+                    "Left"
+                );
+
                 await _context.SaveChangesAsync();
 
                 TempData["SuccessMessage"] =
                     "Successfully left the activity!";
             }
+
+            await transaction.CommitAsync();
 
             bool isApproved = await _context.Activities
                 .AnyAsync(a =>
@@ -676,7 +703,142 @@ namespace OrgManagement.Controllers
                 return RedirectToAction(nameof(Index));
 
             return RedirectToAction(
-                nameof(Details), new { activityid });
+                nameof(Details),
+                new { activityid }
+            );
+        }
+
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Authorize(Roles = "Admin,OrganizationAdmin")]
+        public async Task<IActionResult> UpdateActivityStatus(
+    int activityid,
+    string updateType,
+    DateTime? newDate)
+        {
+            if (CurrentUserId is not int userId)
+                return Forbid();
+
+            if (!ModelState.IsValid)
+                return BadRequest(ModelState);
+
+            await using var transaction =
+                await _context.Database.BeginTransactionAsync(
+                    System.Data.IsolationLevel.Serializable);
+
+            var activity = await _context.Activities
+                .FindAsync(activityid);
+
+            if (activity == null)
+                return NotFound();
+
+            // Only admins or the activity creator can update it.
+            if (!User.IsInRole("Admin") &&
+                activity.CreatedByUserID != userId)
+            {
+                return Forbid();
+            }
+
+            // Only approved activities may be updated.
+            if (activity.ApprovalStatusID != 2)
+                return BadRequest("Activity is not approved.");
+
+            // Completed and cancelled activities are final.
+            if (activity.EventStatusID == 3 ||
+                activity.EventStatusID == 4)
+            {
+                return BadRequest(
+                    "This activity can no longer be updated."
+                );
+            }
+
+            string message;
+            string notificationType;
+
+            switch (updateType)
+            {
+                case "Postponed":
+
+                    if (activity.EventStatusID != 1)
+                        return BadRequest(
+                            "Only upcoming activities can be postponed."
+                        );
+
+                    activity.EventStatusID = 5;
+
+                    notificationType = "Postponed";
+                    message =
+                        $"{activity.ActivityName} has been postponed.";
+
+                    break;
+
+                case "Cancelled":
+
+                    activity.EventStatusID = 4;
+
+                    notificationType = "Cancelled";
+                    message =
+                        $"{activity.ActivityName} has been cancelled.";
+
+                    break;
+
+                case "Rescheduled":
+
+                    if (activity.EventStatusID != 1 &&
+                        activity.EventStatusID != 5)
+                    {
+                        return BadRequest(
+                            "This activity cannot be rescheduled."
+                        );
+                    }
+
+                    if (!newDate.HasValue ||
+                        newDate.Value <= DateTime.Now)
+                    {
+                        return BadRequest(
+                            "Please select a future date."
+                        );
+                    }
+
+                    if (activity.EventStatusID == 1 &&
+                        activity.ActivityDate == newDate.Value)
+                    {
+                        return BadRequest(
+                            "Please select a different date."
+                        );
+                    }
+
+                    activity.ActivityDate = newDate.Value;
+                    activity.EventStatusID = 1;
+
+                    notificationType = "Rescheduled";
+
+                    message =
+                        $"{activity.ActivityName} has been " +
+                        $"rescheduled to {newDate.Value:MMM d, yyyy h:mm tt}.";
+
+                    break;
+
+                default:
+                    return BadRequest("Invalid update type.");
+            }
+
+            await _notificationService.NotifyParticipantsAsync(
+                activityid,
+                message,
+                notificationType
+            );
+
+            await _context.SaveChangesAsync();
+            await transaction.CommitAsync();
+
+            TempData["SuccessMessage"] =
+                "Activity updated. Registered volunteers have been notified.";
+
+            return RedirectToAction(
+                nameof(Details),
+                new { activityid }
+            );
         }
     }
 }
