@@ -1,0 +1,236 @@
+﻿@model OrgManagement.Models.Organization
+
+@{
+    ViewData["Title"] = Model.OrganizationName;
+}
+
+<div class="container py-4">
+
+    <!-- Back Button -->
+    <a asp-controller="Organizations"
+       asp-action="Index"
+       class="btn btn-outline-secondary mb-3">
+        &larr; Back to Organizations
+    </a>
+
+    <!-- Organization Information -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body text-white p-4"
+             style="background:#800000;
+            border-bottom:5px solid #ffcc00;">
+
+            <div class="d-flex align-items-center flex-wrap gap-4">
+
+                <!-- Organization Logo -->
+                @if (!string.IsNullOrWhiteSpace(Model.LogoURL))
+                {
+                    <img src="@Model.LogoURL"
+                         alt="@Model.OrganizationName"
+                         referrerpolicy="no-referrer"
+                         class="rounded-circle bg-white"
+                         style="width:110px;
+                    height:110px;
+                    object-fit:contain;" />
+                }
+                else
+                {
+                    <div class="rounded-circle d-flex
+                        align-items-center
+                        justify-content-center"
+                         style="width:110px;
+                        height:110px;
+                        background:#ffcc00;
+                        color:#800000;
+                        font-size:24px;
+                        font-weight:bold;">
+
+                        @(string.IsNullOrWhiteSpace(Model.Acronym)
+                            ? "ORG"
+                            : Model.Acronym)
+
+                    </div>
+                }
+
+                <div>
+
+                    <h1 class="fw-bold">
+                        @Model.OrganizationName
+                    </h1>
+
+                    <p>@Model.Acronym</p>
+
+                    @if (!string.IsNullOrWhiteSpace(Model.Category))
+                    {
+                        <span class="badge"
+                              style="background:#ffcc00;
+                            color:#800000;">
+                            @Model.Category
+                        </span>
+                    }
+
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- Organization Description -->
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold" style="color:#800000;">
+                About the Organization
+            </h4>
+
+            <p class="text-muted mb-0"
+               style="white-space:pre-wrap;">
+                @(string.IsNullOrWhiteSpace(Model.Description)
+                    ? "No description available."
+                    : Model.Description)
+            </p>
+
+        </div>
+
+    </div>
+
+    <!-- Organization Activities -->
+    <h3 class="fw-bold" style="color:#800000;">
+        Organization Activities
+    </h3>
+
+    <p class="text-muted">
+        @Model.Activities.Count approved activity(s)
+    </p>
+
+    @if (!Model.Activities.Any())
+    {
+        <div class="alert alert-light border text-center p-5">
+
+            <h5 style="color:#800000;">
+                No Activities Available
+            </h5>
+
+            <p class="text-muted mb-0">
+                This organization has no approved activities yet.
+            </p>
+
+        </div>
+    }
+
+    <div class="row g-4">
+
+        @foreach (var activity in Model.Activities)
+        {
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card h-100 shadow-sm"
+                     style="border-top:4px solid #800000;">
+
+                    <!-- Activity Poster -->
+                    @if (activity.PosterImage != null &&
+                         activity.PosterImage.Length > 0)
+                    {
+                        <img src="@Url.Action("Poster", "Activities",
+                                  new { activityid = activity.ActivityID })"
+                             alt="@activity.ActivityName"
+                             loading="lazy"
+                             class="card-img-top"
+                             style="height:220px;
+                        object-fit:contain;
+                        background:#f5f5f5;" />
+                    }
+                    else if (!string.IsNullOrWhiteSpace(activity.PosterURL))
+                    {
+                        <img src="@activity.PosterURL"
+                             alt="@activity.ActivityName"
+                             loading="lazy"
+                             referrerpolicy="no-referrer"
+                             class="card-img-top"
+                             style="height:220px;
+                        object-fit:contain;
+                        background:#f5f5f5;" />
+                    }
+                    else
+                    {
+                        <div class="bg-light d-flex
+                            align-items-center
+                            justify-content-center"
+                             style="height:220px;">
+
+                            <span class="text-muted">
+                                No Poster Available
+                            </span>
+
+                        </div>
+                    }
+
+                    <!-- Activity Information -->
+                    <div class="card-body">
+
+                        <h5 class="fw-bold"
+                            style="color:#800000;">
+                            @activity.ActivityName
+                        </h5>
+
+                        <p>@activity.CatchyPhrase</p>
+
+                        <p class="small text-muted">
+                            @activity.ActivityDate.ToString(
+                                "MMM dd, yyyy h:mm tt")
+                        </p>
+
+                        <p class="small">
+                            <strong>Hosted by:</strong>
+                            @Model.OrganizationName
+                        </p>
+
+                        <!-- Event Status -->
+                        @if (activity.EventStatusID == 1)
+                        {
+                            <span class="badge bg-warning text-dark">
+                                Upcoming
+                            </span>
+                        }
+                        else if (activity.EventStatusID == 2)
+                        {
+                            <span class="badge bg-success">
+                                Ongoing
+                            </span>
+                        }
+                        else if (activity.EventStatusID == 3)
+                        {
+                            <span class="badge bg-secondary">
+                                Completed
+                            </span>
+                        }
+                        else if (activity.EventStatusID == 4)
+                        {
+                            <span class="badge bg-danger">
+                                Cancelled
+                            </span>
+                        }
+
+                    </div>
+
+                    <div class="card-footer bg-white border-0 pb-3">
+
+                        <a asp-controller="Activities"
+                           asp-action="Details"
+                           asp-route-activityid="@activity.ActivityID"
+                           class="btn text-white w-100"
+                           style="background:#800000;">
+
+                            View Activity
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>

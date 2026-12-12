@@ -18,5 +18,10 @@ namespace OrgManagement.Models
 
         [Required]
         public string PasswordHash { get; set; } = string.Empty;
+
+        // Organization relationship
+        public int? OrganizationID { get; set; }
+
+        public Organization? Organization { get; set; }
     }
 }
