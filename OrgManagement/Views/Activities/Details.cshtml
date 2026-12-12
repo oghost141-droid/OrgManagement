@@ -1,5 +1,6 @@
 @model OrgManagement.Models.Activity
 @using System.Security.Claims
+@using OrgManagement.Services
 
 @{
     ViewData["Title"] = "Activity Details";
@@ -136,13 +137,26 @@
         <!-- Activity Information -->
         <dl class="row">
 
-            <dt class="col-sm-3">Date and Time</dt>
+            <dt class="col-sm-3">Start Date and Time</dt>
             <dd class="col-sm-9">
                 @Model.ActivityDate.ToString("MMM d, yyyy h:mm tt")
             </dd>
 
-                <dt class="col-sm-3">Description</dt>
-            <dd class="col-sm-9" style="white-space:pre-wrap;">@Model.Description</dd>
+            <dt class="col-sm-3">End Date and Time</dt>
+            <dd class="col-sm-9">
+                @(Model.ActivityEndDate?.ToString("MMM d, yyyy h:mm tt")
+                    ?? "Not specified")
+            </dd>
+
+            <dt class="col-sm-3">Time Zone</dt>
+            <dd class="col-sm-9">
+                Philippine Standard Time (UTC+8)
+            </dd>
+
+            <dt class="col-sm-3">Description</dt>
+            <dd class="col-sm-9" style="white-space:pre-wrap;">
+                @Model.Description
+            </dd>
 
             <dt class="col-sm-3">Contact Information</dt>
             <dd class="col-sm-9">
@@ -189,13 +203,14 @@
 
         </div>
 
+        <!-- Manage Activity Status -->
         @if ((User.IsInRole("Admin") ||
-    (User.IsInRole("OrganizationAdmin") &&
-     Model.CreatedByUserID.ToString() ==
-     User.FindFirstValue(ClaimTypes.NameIdentifier))) &&
-    Model.ApprovalStatusID == 2 &&
-    Model.EventStatusID != 3 &&
-    Model.EventStatusID != 4)
+            (User.IsInRole("OrganizationAdmin") &&
+             Model.CreatedByUserID.ToString() ==
+             User.FindFirstValue(ClaimTypes.NameIdentifier))) &&
+            Model.ApprovalStatusID == 2 &&
+            Model.EventStatusID != 3 &&
+            Model.EventStatusID != 4)
         {
             <div class="card mb-4">
                 <div class="card-body">
@@ -270,8 +285,8 @@
 
             <!-- Organization Admin Actions -->
             @if (User.IsInRole("OrganizationAdmin") &&
-                Model.CreatedByUserID.ToString() ==
-                User.FindFirstValue(ClaimTypes.NameIdentifier))
+                 Model.CreatedByUserID.ToString() ==
+                 User.FindFirstValue(ClaimTypes.NameIdentifier))
             {
                 <a class="btn btn-primary"
                    asp-action="Edit"
@@ -305,7 +320,8 @@
                 }
                 else if (Model.ApprovalStatusID != 2 ||
                          Model.EventStatusID != 1 ||
-                         Model.ActivityDate <= DateTime.Now)
+                         Model.ActivityDate <=
+                         ActivityStatusService.PhilippineNow())
                 {
                     <button class="btn btn-secondary" disabled>
                         Registration Unavailable

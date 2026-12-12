@@ -267,8 +267,7 @@ namespace OrgManagement.Controllers
             }
 
             ViewBag.ParticipantCount =
-                await _context.ActivityParticipants
-                    .CountAsync(p =>
+                await _context.ActivityParticipants.CountAsync(p =>
                         p.ActivityID == activityid);
 
             ViewBag.HasJoined =
@@ -295,7 +294,7 @@ namespace OrgManagement.Controllers
         [Authorize(Roles = "OrganizationAdmin")]
         [RequestSizeLimit(7 * 1024 * 1024)]
         public async Task<IActionResult> Create(
-            [Bind("ActivityName,CatchyPhrase,ActivityDate,Description,ContactLink,MaxParticipants")]
+            [Bind("ActivityName,CatchyPhrase,ActivityDate,ActivityEndDate,Description,ContactLink,MaxParticipants")]
             Activity activity,
             IFormFile? posterFile)
         {
@@ -322,11 +321,24 @@ namespace OrgManagement.Controllers
             ModelState.Remove(nameof(Activity.ApprovalStatus));
             ModelState.Remove(nameof(Activity.PosterURL));
 
-            if (activity.ActivityDate <= DateTime.Now)
+            if (activity.ActivityDate <= ActivityStatusService.PhilippineNow())
             {
                 ModelState.AddModelError(
                     nameof(Activity.ActivityDate),
                     "Activity date must be in the future.");
+            }
+
+            if (!activity.ActivityEndDate.HasValue)
+            {
+                ModelState.AddModelError(
+                    nameof(Activity.ActivityEndDate),
+                    "Activity end date is required.");
+            }
+            else if (activity.ActivityEndDate.Value <= activity.ActivityDate)
+            {
+                ModelState.AddModelError(
+                    nameof(Activity.ActivityEndDate),
+                    "End date must be later than the start date.");
             }
 
             var poster = await ValidatePosterAsync(posterFile);
@@ -386,7 +398,7 @@ namespace OrgManagement.Controllers
         [RequestSizeLimit(7 * 1024 * 1024)]
         public async Task<IActionResult> Edit(
             int? activityid,
-            [Bind("ActivityID,ActivityName,CatchyPhrase,ActivityDate,Description,ContactLink,MaxParticipants")]
+            [Bind("ActivityID,ActivityName,CatchyPhrase,ActivityDate,ActivityEndDate,Description,ContactLink,MaxParticipants")]
             Activity form,
             IFormFile? posterFile)
         {
@@ -432,17 +444,31 @@ namespace OrgManagement.Controllers
                     "This activity cannot be edited while volunteers are registered.");
             }
 
-            if (activity.EventStatusID != 1)
+            if (activity.EventStatusID != 1 ||
+                activity.ActivityDate <= ActivityStatusService.PhilippineNow())
             {
                 ModelState.AddModelError("",
                     "Only upcoming activities can be edited.");
             }
 
-            if (form.ActivityDate <= DateTime.Now)
+            if (form.ActivityDate <= ActivityStatusService.PhilippineNow())
             {
                 ModelState.AddModelError(
                     nameof(Activity.ActivityDate),
                     "Activity date must be in the future.");
+            }
+
+            if (!form.ActivityEndDate.HasValue)
+            {
+                ModelState.AddModelError(
+                    nameof(Activity.ActivityEndDate),
+                    "Activity end date is required.");
+            }
+            else if (form.ActivityEndDate.Value <= form.ActivityDate)
+            {
+                ModelState.AddModelError(
+                    nameof(Activity.ActivityEndDate),
+                    "End date must be later than the start date.");
             }
 
             // Require a poster if none exists
@@ -476,6 +502,7 @@ namespace OrgManagement.Controllers
             activity.ActivityName = form.ActivityName;
             activity.CatchyPhrase = form.CatchyPhrase;
             activity.ActivityDate = form.ActivityDate;
+            activity.ActivityEndDate = form.ActivityEndDate;
             activity.Description = form.Description;
             activity.ContactLink = form.ContactLink;
             activity.MaxParticipants = form.MaxParticipants;
@@ -585,7 +612,7 @@ namespace OrgManagement.Controllers
                 return NotFound();
 
             if (activity.EventStatusID != 1 ||
-                activity.ActivityDate <= DateTime.Now)
+                activity.ActivityDate <= ActivityStatusService.PhilippineNow())
             {
                 TempData["ErrorMessage"] =
                     "This activity is not available for registration.";
@@ -759,7 +786,7 @@ namespace OrgManagement.Controllers
             {
                 case "Postponed":
 
-                    if (activity.EventStatusID != 1)
+                    if (activity.EventStatusID != 1 || activity.ActivityDate <= ActivityStatusService.PhilippineNow())
                         return BadRequest(
                             "Only upcoming activities can be postponed."
                         );
@@ -792,8 +819,16 @@ namespace OrgManagement.Controllers
                         );
                     }
 
+                    if (activity.EventStatusID == 1 &&
+                        activity.ActivityDate <= ActivityStatusService.PhilippineNow())
+                    {
+                        return BadRequest(
+                            "This activity has already started."
+                        );
+                    }
+
                     if (!newDate.HasValue ||
-                        newDate.Value <= DateTime.Now)
+                        newDate.Value <= ActivityStatusService.PhilippineNow())
                     {
                         return BadRequest(
                             "Please select a future date."
@@ -806,6 +841,18 @@ namespace OrgManagement.Controllers
                         return BadRequest(
                             "Please select a different date."
                         );
+                    }
+
+                    // Preserve the original activity duration
+                    if (activity.ActivityEndDate.HasValue &&
+                        activity.ActivityEndDate.Value > activity.ActivityDate)
+                    {
+                        TimeSpan duration =
+                            activity.ActivityEndDate.Value -
+                            activity.ActivityDate;
+
+                        activity.ActivityEndDate =
+                            newDate.Value.Add(duration);
                     }
 
                     activity.ActivityDate = newDate.Value;
@@ -842,3 +889,4 @@ namespace OrgManagement.Controllers
         }
     }
 }
+

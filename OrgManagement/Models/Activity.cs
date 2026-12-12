@@ -29,7 +29,11 @@ namespace OrgManagement.Models
         [Required(ErrorMessage = "A short description about the activity must be provided.")]
         public string CatchyPhrase { get; set; } = string.Empty;
 
+        // Activity start date and time
         public DateTime ActivityDate { get; set; }
+
+        // Activity end date and time
+        public DateTime? ActivityEndDate { get; set; }
 
         [Required(ErrorMessage = "Activity description must be provided.")]
         public string Description { get; set; } = string.Empty;
