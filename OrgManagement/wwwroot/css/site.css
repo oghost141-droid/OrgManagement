@@ -810,3 +810,36 @@ ACCESS DENIED PAGE
         font-size: 21px;
     }
 }
+
+/* Volunteer Notification System */
+
+.notification-card {
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    transition: box-shadow 0.2s ease;
+}
+
+    .notification-card:hover {
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+.notification-unread {
+    background-color: #fff8ed;
+    border-left: 4px solid #800000;
+}
+
+.notification-bell {
+    position: relative;
+    text-decoration: none;
+}
+
+.notification-count {
+    position: absolute;
+    top: -5px;
+    right: -8px;
+    font-size: 11px;
+    background-color: #dc3545;
+    color: white;
+    border-radius: 20px;
+    padding: 3px 6px;
+}

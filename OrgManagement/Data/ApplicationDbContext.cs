@@ -19,6 +19,7 @@ namespace OrgManagement.Data
         public DbSet<ActivityParticipant> ActivityParticipants { get; set; }
         public DbSet<EventStatus> EventStatuses { get; set; }
         public DbSet<ApprovalStatus> ApprovalStatuses { get; set; }
+        public DbSet<Notification> Notifications { get; set; }
 
         // Organizations
         public DbSet<Organization> Organizations { get; set; }
@@ -106,7 +107,8 @@ namespace OrgManagement.Data
                 new EventStatus { EventStatusID = 1, StatusType = "Upcoming" },
                 new EventStatus { EventStatusID = 2, StatusType = "Ongoing" },
                 new EventStatus { EventStatusID = 3, StatusType = "Completed" },
-                new EventStatus { EventStatusID = 4, StatusType = "Cancelled" }
+                new EventStatus { EventStatusID = 4, StatusType = "Cancelled" },
+                new EventStatus { EventStatusID = 5, StatusType = "Postponed" }
             );
 
             // Default approval statuses
@@ -115,6 +117,28 @@ namespace OrgManagement.Data
                 new ApprovalStatus { ApprovalStatusID = 2, ApprovalType = "Approved" },
                 new ApprovalStatus { ApprovalStatusID = 3, ApprovalType = "Rejected" }
             );
+
+            modelBuilder.Entity<Notification>().ToTable("Notifications");
+
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.User)
+                .WithMany()
+                .HasForeignKey(n => n.UserID)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            modelBuilder.Entity<Notification>()
+                .HasOne(n => n.Activity)
+                .WithMany()
+                .HasForeignKey(n => n.ActivityID)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<Notification>()
+                .HasIndex(n => new
+                {
+                    n.UserID,
+                    n.IsRead,
+                    n.CreatedAt
+                });
         }
     }
 }

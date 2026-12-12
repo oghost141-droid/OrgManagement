@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using System.Threading.RateLimiting;
 using OrgManagement.Data;
+using OrgManagement.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -15,6 +16,7 @@ builder.Services.AddDbContext<ApplicationDbContext>(options =>
 
 // Add services to the container
 builder.Services.AddControllersWithViews();
+builder.Services.AddScoped<NotificationService>();
 
 // Configure cookie authentication
 builder.Services.AddAuthentication(
