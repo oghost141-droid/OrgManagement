@@ -33,6 +33,9 @@ namespace OrgManagement.Migrations
                     b.Property<DateTime>("ActivityDate")
                         .HasColumnType("datetime2");
 
+                    b.Property<DateTime?>("ActivityEndDate")
+                        .HasColumnType("datetime2");
+
                     b.Property<string>("ActivityName")
                         .IsRequired()
                         .HasMaxLength(150)

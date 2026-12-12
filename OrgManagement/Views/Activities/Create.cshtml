@@ -86,16 +86,36 @@
             </div>
 
             <div class="mb-3">
-                <label asp-for="ActivityDate"
-                       class="form-label">Activity Date and Time</label>
+                <label asp-for="ActivityDate" class="form-label">
+                    Activity Start Date and Time
+                </label>
 
                 <input asp-for="ActivityDate"
                        type="datetime-local"
-                       class="form-control" />
+                       class="form-control"
+                       required />
 
                 <span asp-validation-for="ActivityDate"
                       class="text-danger"></span>
             </div>
+
+            <div class="mb-3">
+                <label asp-for="ActivityEndDate" class="form-label">
+                    Activity End Date and Time
+                </label>
+
+                <input asp-for="ActivityEndDate"
+                       type="datetime-local"
+                       class="form-control"
+                       required />
+
+                <span asp-validation-for="ActivityEndDate"
+                      class="text-danger"></span>
+            </div>
+
+            <small class="text-muted">
+                All schedules follow Philippine Standard Time (UTC+8).
+            </small>
 
             <div class="mb-3">
                 <label asp-for="Description"
