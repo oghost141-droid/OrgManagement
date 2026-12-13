@@ -63,6 +63,14 @@
 
             </div>
 
+            <div class="form-group">
+                <label asp-for="OrganizationID" class="control-label">Hosting Organization</label>
+                <select asp-for="OrganizationID" class="form-control" asp-items="ViewBag.OrganizationID">
+                    <option value="">-- Select the organization hosting this activity --</option>
+                </select>
+                <span asp-validation-for="OrganizationID" class="text-danger"></span>
+            </div>
+            
             <div class="mb-3">
                 <label asp-for="ActivityName"
                        class="form-label">Activity Name</label>
@@ -184,14 +192,13 @@
                 return;
             }
 
-            /** @@type {string | null} */
-            let previewUrl = null;
+            let previewUrl = "";
 
             posterInput.addEventListener("change", () => {
 
                 if (previewUrl) {
                     URL.revokeObjectURL(previewUrl);
-                    previewUrl = null;
+                    previewUrl = "";
                 }
 
                 preview.removeAttribute("src");

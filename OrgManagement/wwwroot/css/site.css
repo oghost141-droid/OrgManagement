@@ -435,6 +435,19 @@ ACTIVITIES PAGE
     color: #842029;
 } 
 
+/* Host Organization Label*/
+.host-pill {
+    display: inline-block;
+    background-color: #fff0c2;
+    color: #800000;
+    border: 1px solid #800000;
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 12px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
 /* Activities Page Heading */
 
 .activities-heading {

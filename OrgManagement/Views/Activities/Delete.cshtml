@@ -7,6 +7,18 @@
     <h4>Activity</h4>
     <hr />
     <dl class="row">
+        <dt class="col-sm-2">Host Organization</dt>
+        <dd class="col-sm-10">
+            @if (Model.Organization != null)
+            {
+                <span class="host-pill">🏛 @Model.Organization.OrganizationName</span>
+            }
+            else
+            {
+                <span class="text-muted">No organization</span>
+            }
+        </dd>
+
         <dt class="col-sm-2">@Html.DisplayNameFor(m => m.ActivityName)</dt>
         <dd class="col-sm-10">@Html.DisplayFor(m => m.ActivityName)</dd>
 

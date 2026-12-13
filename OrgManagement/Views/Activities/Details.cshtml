@@ -158,6 +158,21 @@
                 @Model.Description
             </dd>
 
+            <dt class="col-sm-3">Host Organization</dt>
+            <dd class="col-sm-9">
+                @if (Model.Organization != null)
+                {
+                    <a asp-controller="Organizations" asp-action="Details"
+                       asp-route-id="@Model.OrganizationID" class="text-decoration-none">
+                        <span class="host-pill"> @Model.Organization.OrganizationName</span>
+                    </a>
+                }
+                else
+                {
+                    <span class="text-muted">No organization</span>
+                }
+            </dd>
+
             <dt class="col-sm-3">Contact Information</dt>
             <dd class="col-sm-9">
                 @Model.ContactLink

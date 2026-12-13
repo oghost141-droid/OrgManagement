@@ -1,12 +1,13 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 using OrgManagement.Data;
 using OrgManagement.Models;
+using OrgManagement.Services;
 using SkiaSharp;
 using System.Security.Claims;
-using OrgManagement.Services;
 
 namespace OrgManagement.Controllers
 {
@@ -15,6 +16,7 @@ namespace OrgManagement.Controllers
         private readonly ApplicationDbContext _context;
         private readonly NotificationService _notificationService;
 
+        private static readonly string[] AllowedPosterTypes = { ".jpg", ".jpeg", ".png"};
         private const long MaxPosterSize = 5 * 1024 * 1024;
 
         public ActivitiesController(
@@ -30,6 +32,14 @@ namespace OrgManagement.Controllers
             int.TryParse(
                 User.FindFirstValue(ClaimTypes.NameIdentifier),
                 out var id) ? id : null;
+
+        //Dropdown list of Orgs
+        private void LoadOrganizations(int? selectedId = null)
+        {
+            ViewBag.OrganizationID = new SelectList(
+                _context.Organizations.OrderBy(o => o.OrganizationName),
+                "OrganizationID", "OrganizationName", selectedId);
+        }
 
         // Check activity visibility
         private bool CanViewActivity(
@@ -210,6 +220,7 @@ namespace OrgManagement.Controllers
         {
             var query = _context.Activities
                 .Include(a => a.EventStatus)
+                .Include(a => a.Organization)
                 .Include(a => a.ApprovalStatus)
                 .AsNoTracking()
                 .AsQueryable();
@@ -253,6 +264,7 @@ namespace OrgManagement.Controllers
                 .Include(a => a.CreatedByUser)
                 .Include(a => a.EventStatus)
                 .Include(a => a.ApprovalStatus)
+                .Include(a => a.Organization)
                 .FirstOrDefaultAsync(
                     a => a.ActivityID == activityid);
 
@@ -285,6 +297,7 @@ namespace OrgManagement.Controllers
         [Authorize(Roles = "OrganizationAdmin")]
         public IActionResult Create()
         {
+            LoadOrganizations();
             return View();
         }
 
@@ -294,7 +307,7 @@ namespace OrgManagement.Controllers
         [Authorize(Roles = "OrganizationAdmin")]
         [RequestSizeLimit(7 * 1024 * 1024)]
         public async Task<IActionResult> Create(
-            [Bind("ActivityName,CatchyPhrase,ActivityDate,ActivityEndDate,Description,ContactLink,MaxParticipants")]
+            [Bind("ActivityName,CatchyPhrase,ActivityDate,ActivityEndDate,Description,ContactLink,MaxParticipants,OrganizationID")]
             Activity activity,
             IFormFile? posterFile)
         {
@@ -320,6 +333,7 @@ namespace OrgManagement.Controllers
             ModelState.Remove(nameof(Activity.EventStatus));
             ModelState.Remove(nameof(Activity.ApprovalStatus));
             ModelState.Remove(nameof(Activity.PosterURL));
+            ModelState.Remove(nameof(Activity.Organization));
 
             if (activity.ActivityDate <= ActivityStatusService.PhilippineNow())
             {
@@ -344,7 +358,10 @@ namespace OrgManagement.Controllers
             var poster = await ValidatePosterAsync(posterFile);
 
             if (!ModelState.IsValid || poster == null)
+            {
+                LoadOrganizations(activity.OrganizationID);
                 return View(activity);
+            }
 
             // Store uploaded poster
             activity.PosterImage = poster.Value.Data;
@@ -533,6 +550,7 @@ namespace OrgManagement.Controllers
             var activity = await _context.Activities
                 .Include(a => a.EventStatus)
                 .Include(a => a.ApprovalStatus)
+                .Include(a => a.Organization)
                 .FirstOrDefaultAsync(
                     a => a.ActivityID == activityid);
 
