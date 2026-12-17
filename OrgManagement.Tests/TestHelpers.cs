@@ -15,6 +15,7 @@ namespace OrgManagement.Tests
     public sealed class TestDb : IDisposable
     {
         private readonly SqliteConnection _connection;
+        private readonly DbContextOptions<ApplicationDbContext> _options;
         public ApplicationDbContext Context { get; }
 
         public TestDb()
@@ -22,11 +23,11 @@ namespace OrgManagement.Tests
             _connection = new SqliteConnection("DataSource=:memory:");
             _connection.Open();   // the DB lives only while this connection is open
 
-            var options = new DbContextOptionsBuilder<ApplicationDbContext>()
+            _options = new DbContextOptionsBuilder<ApplicationDbContext>()
                 .UseSqlite(_connection)
                 .Options;
 
-            Context = new ApplicationDbContext(options);
+            Context = new ApplicationDbContext(_options);
             Context.Database.EnsureCreated();
             SeedLookups();
         }
@@ -49,6 +50,9 @@ namespace OrgManagement.Tests
 
             Context.SaveChanges();
         }
+
+        // Another connection to the SAME database - a second "device" (used by TC22)
+        public ApplicationDbContext NewContext() => new ApplicationDbContext(_options);
 
         public User AddUser(string name)
         {
