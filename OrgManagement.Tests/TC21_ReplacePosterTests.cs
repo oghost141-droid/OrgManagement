@@ -10,13 +10,11 @@ using Xunit;
 
 namespace OrgManagement.Tests
 {
-    // TC-21: Replace activity poster
-    // An Organization Admin can replace an existing poster
     public class Tc21_ReplacePosterTests
     {
         private static readonly byte[] OldPoster = { 1, 2, 3 };
 
-        // An approved, upcoming activity that already has a poster
+        
         private static (ActivitiesController Controller, User Owner, Activity Activity) Setup(TestDb db)
         {
             var owner = TcHelpers.AddUserWithRole(db, "owner", "OrganizationAdmin");
@@ -29,7 +27,7 @@ namespace OrgManagement.Tests
             return (controller, owner, activity);
         }
 
-        // What the Edit form would post back (valid, future dates)
+       
         private static Activity FormFor(Activity existing)
         {
             var start = ActivityStatusService.PhilippineNow().AddDays(14);
@@ -68,7 +66,7 @@ namespace OrgManagement.Tests
             Assert.Equal("image/jpeg", saved.PosterContentType);
         }
 
-        // ---- Replacing with a valid image ----
+        
 
         [Theory]
         [InlineData("new.png", SKEncodedImageFormat.Png, "image/png")]
@@ -190,7 +188,7 @@ namespace OrgManagement.Tests
             await AssertOldPosterKept(db, activity.ActivityID);
         }
 
-        // ---- Who may replace ----
+       
 
         [Fact]
         public async Task TC21_AnotherOrganizer_CannotReplaceThePoster()
