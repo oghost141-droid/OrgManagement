@@ -1,0 +1,33 @@
+﻿@model int
+
+<a asp-controller="Notifications"
+   asp-action="Index"
+   class="btn btn-outline-light notification-bell"
+   aria-label="Notifications, @Model unread">
+
+    <svg xmlns="http://www.w3.org/2000/svg"
+         width="21"
+         height="21"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="2"
+         stroke-linecap="round"
+         stroke-linejoin="round">
+
+        <path d="M18 8a6 6 0 0 0-12 0
+        c0 7-3 7-3 9h18
+        c0-2-3-2-3-9" />
+
+        <path d="M10 21h4" />
+
+    </svg>
+
+    @if (Model > 0)
+    {
+        <span class="notification-count">
+            @(Model > 99 ? "99+" : Model.ToString())
+        </span>
+    }
+
+</a>

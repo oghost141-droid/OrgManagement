@@ -1,0 +1,173 @@
+﻿@model List<OrgManagement.ViewModels.RegisteredUserViewModel>
+
+@{
+    ViewData["Title"] = "Registered Users";
+}
+
+<div class="admin-panel">
+
+    <!-- Sidebar -->
+    <aside class="admin-sidebar">
+
+        <h4>ADMIN PANEL</h4>
+
+        <p class="admin-menu-label">MANAGEMENT</p>
+
+        <a asp-controller="Admin"
+           asp-action="Index">
+            Dashboard
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           asp-fragment="pending-requests">
+            Activity Approvals
+        </a>
+
+        <a asp-controller="Activities"
+           asp-action="Index">
+            Activities
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="Users"
+           class="active">
+            Registered Users
+        </a>
+
+        <hr />
+
+        <p class="admin-menu-label">GENERAL</p>
+
+        <a asp-controller="Home"
+           asp-action="Index">
+            Back to Homepage
+        </a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <div class="admin-content">
+
+        <h1 class="admin-heading">
+            Registered Users
+        </h1>
+
+        <p class="admin-welcome">
+            View registered accounts and assigned roles.
+        </p>
+
+        <div class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h6>Total Users</h6>
+                <h2>@Model.Count</h2>
+            </div>
+
+            <div class="admin-stat-card">
+                <h6>Administrators</h6>
+                <h2>@Model.Count(u => u.Roles.Contains("Admin"))</h2>
+            </div>
+
+            <div class="admin-stat-card">
+                <h6>Organization Admins</h6>
+                <h2>@Model.Count(u => u.Roles.Contains("OrganizationAdmin"))</h2>
+            </div>
+
+            <div class="admin-stat-card">
+                <h6>Volunteers</h6>
+                <h2>@Model.Count(u => u.Roles.Contains("Volunteer"))</h2>
+            </div>
+
+        </div>
+
+        <section class="admin-section">
+
+            <h4>All Registered Accounts</h4>
+
+            @if (Model.Count == 0)
+            {
+                <div class="admin-empty">
+                    <h5>No Registered Users</h5>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover admin-table">
+
+                        <thead>
+                            <tr>
+                                <th>User ID</th>
+                                <th>Username</th>
+                                <th>Email Address</th>
+                                <th>Role</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var user in Model)
+                            {
+                                <tr>
+
+                                    <td>@user.UserID</td>
+
+                                    <td>@user.UserName</td>
+
+                                    <td>@user.Email</td>
+
+                                    <td>
+                                        @if (user.Roles.Count == 0)
+                                        {
+                                            <span class="badge bg-secondary">
+                                                No Role
+                                            </span>
+                                        }
+
+                                        @foreach (var role in user.Roles)
+                                        {
+                                            if (role == "Admin")
+                                            {
+                                                <span class="badge bg-warning text-dark">
+                                                    Admin
+                                                </span>
+
+                                            }
+                                            else if (role == "OrganizationAdmin")
+                                            {
+                                                <span class="badge bg-primary">
+                                                    Organization Admin
+                                                </span>
+                                            }
+                                            else if (role == "Volunteer")
+                                            {
+                                                <span class="badge bg-success">
+                                                    Volunteer
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge bg-secondary">
+                                                    @role
+                                                </span>
+                                            }
+                                        }
+                                    </td>
+
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </section>
+
+    </div>
+
+</div>

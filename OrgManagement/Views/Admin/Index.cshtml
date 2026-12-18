@@ -1,0 +1,215 @@
+﻿@model OrgManagement.ViewModels.AdminDashboardViewModel
+
+@{
+    ViewData["Title"] = "Admin Dashboard";
+}
+
+<div class="admin-panel">
+
+    <!-- Admin Sidebar -->
+    <aside class="admin-sidebar">
+
+        <h4>ADMIN PANEL</h4>
+
+        <p class="admin-menu-label">MANAGEMENT</p>
+
+        <a asp-controller="Admin"
+           asp-action="Index"
+           class="active">
+            Dashboard
+        </a>
+
+        <a href="#pending-requests">
+            Activity Approvals
+        </a>
+
+        <a asp-controller="Activities"
+           asp-action="Index">
+            Activities
+        </a>
+
+        <a asp-controller="Admin"
+           asp-action="Users">
+            Registered Users
+        </a>
+
+        <hr />
+
+        <p class="admin-menu-label">GENERAL</p>
+
+        <a asp-controller="Home"
+           asp-action="Index">
+            Back to Homepage
+        </a>
+
+    </aside>
+
+    <!-- Main Content -->
+    <main class="admin-content">
+
+        <h1 class="admin-heading">
+            Admin Dashboard
+        </h1>
+
+        <p class="admin-welcome">
+            Welcome back, @User.Identity?.Name!
+        </p>
+
+        <!-- Statistics Cards -->
+        <div class="admin-stats">
+
+            <div class="admin-stat-card">
+                <h6>Total Users</h6>
+                <h2>@Model.TotalUsers</h2>
+            </div>
+
+            <div class="admin-stat-card">
+                <h6>Total Activities</h6>
+                <h2>@Model.TotalActivities</h2>
+            </div>
+
+            <div class="admin-stat-card pending">
+                <h6>Pending Approval</h6>
+                <h2>@Model.PendingActivities</h2>
+            </div>
+
+            <div class="admin-stat-card approved">
+                <h6>Approved Activities</h6>
+                <h2>@Model.ApprovedActivities</h2>
+            </div>
+
+        </div>
+
+        <!-- Pending Activity Requests -->
+        <section class="admin-section"
+                 id="pending-requests">
+
+            <h4>Pending Activity Requests</h4>
+
+            @if (TempData["SuccessMessage"] != null)
+            {
+                <div class="alert alert-success">
+                    @TempData["SuccessMessage"]
+                </div>
+            }
+
+            @if (TempData["ErrorMessage"] != null)
+            {
+                <div class="alert alert-danger">
+                    @TempData["ErrorMessage"]
+                </div>
+            }
+
+            @if (Model.PendingRequests.Count == 0)
+            {
+                <div class="admin-empty">
+                    <h5>No Pending Requests</h5>
+
+                    <p>
+                        New activity submissions
+                        will appear here.
+                    </p>
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive">
+
+                    <table class="table table-hover admin-table">
+
+                        <thead>
+                            <tr>
+                                <th>Activity Name</th>
+                                <th>Submitted By</th>
+                                <th>Date and Time</th>
+                                <th>Max Participants</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+
+                            @foreach (var activity in Model.PendingRequests)
+                            {
+                                <tr>
+                                    <td>
+                                        @activity.ActivityName
+                                    </td>
+
+                                    <td>
+                                        @activity.CreatedByUser.UserName
+                                    </td>
+
+                                    <td>
+                                        @activity.ActivityDate.ToString("MMM dd, yyyy - hh:mm tt")
+                                    </td>
+
+                                    <td>
+                                        @activity.MaxParticipants
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-warning text-dark">
+                                            Pending
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="d-flex flex-wrap gap-2">
+
+                                            <a asp-controller="Activities"
+                                               asp-action="Details"
+                                               asp-route-activityid="@activity.ActivityID"
+                                               class="btn btn-outline-secondary btn-sm">
+                                                Details
+                                            </a>
+
+                                            <form asp-controller="Admin"
+                                                  asp-action="Approve"
+                                                  method="post">
+
+                                                <input type="hidden"
+                                                       name="activityid"
+                                                       value="@activity.ActivityID" />
+
+                                                <button type="submit"
+                                                        class="btn btn-success btn-sm"
+                                                        onclick="return confirm('Approve this activity?')">
+                                                    Approve
+                                                </button>
+
+                                            </form>
+
+                                            <form asp-controller="Admin"
+                                                  asp-action="Reject"
+                                                  method="post">
+
+                                                <input type="hidden"
+                                                       name="activityid"
+                                                       value="@activity.ActivityID" />
+
+                                                <button type="submit"
+                                                        class="btn btn-danger btn-sm"
+                                                        onclick="return confirm('Reject this activity?')">
+                                                    Reject
+                                                </button>
+
+                                            </form>
+
+                                        </div>
+                                    </td>
+                                </tr>
+                            }
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+            }
+
+        </section>
+
+    </main>
+
+</div>

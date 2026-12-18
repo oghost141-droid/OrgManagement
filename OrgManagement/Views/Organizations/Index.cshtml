@@ -1,0 +1,175 @@
+﻿@model IEnumerable<OrgManagement.Models.Organization>
+
+@{
+    ViewData["Title"] = "Organizations";
+    var search = ViewBag.CurrentSearch as string;
+}
+
+<div class="container py-4">
+
+    <!-- Page Header -->
+    <div class="text-white rounded p-4 mb-4"
+         style="background:#800000;
+        border-bottom:5px solid #ffcc00;">
+
+        <h1 class="fw-bold">Campus Organizations</h1>
+
+        <p class="mb-0">
+            Discover PUP organizations and explore
+            their volunteer activities.
+        </p>
+
+    </div>
+
+    <!-- Search Bar -->
+    <form asp-controller="Organizations"
+          asp-action="Index"
+          method="get"
+          class="mb-4">
+
+        <div class="input-group">
+
+            <input type="text"
+                   name="search"
+                   value="@search"
+                   class="form-control"
+                   placeholder="Search organization name, acronym, or category..." />
+
+            <button type="submit"
+                    class="btn text-white"
+                    style="background:#800000;">
+                Search
+            </button>
+
+            <a asp-action="Index"
+               class="btn btn-outline-secondary">
+                Clear
+            </a>
+
+        </div>
+
+    </form>
+
+    <!-- Organization Count -->
+    <p class="text-muted">
+        @Model.Count() organization(s) found
+    </p>
+
+    <!-- Empty Result -->
+    @if (!Model.Any())
+    {
+        <div class="alert alert-light border text-center p-5">
+
+            <h4 style="color:#800000;">
+                No Organizations Found
+            </h4>
+
+            <p class="text-muted mb-0">
+                No organizations match your search.
+            </p>
+
+        </div>
+    }
+
+    <!-- Organization Cards -->
+    <div class="row g-4">
+
+        @foreach (var org in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+
+                <div class="card h-100 shadow-sm"
+                     style="border-top:4px solid #800000;">
+
+                    <div class="card-body text-center p-4">
+
+                        <!-- Organization Logo -->
+                        @if (!string.IsNullOrWhiteSpace(org.LogoURL))
+                        {
+                            <img src="@org.LogoURL"
+                                 alt="@org.OrganizationName"
+                                 loading="lazy"
+                                 referrerpolicy="no-referrer"
+                                 class="rounded-circle mb-3"
+                                 style="width:100px;
+                            height:100px;
+                            object-fit:contain;" />
+                        }
+                        else
+                        {
+                            <div class="rounded-circle mx-auto mb-3
+                                d-flex align-items-center
+                                justify-content-center"
+                                 style="width:100px;
+                                height:100px;
+                                background:#800000;
+                                color:#ffcc00;
+                                font-size:22px;
+                                font-weight:bold;">
+
+                                @(string.IsNullOrWhiteSpace(org.Acronym)
+                                    ? "ORG"
+                                    : org.Acronym)
+
+                            </div>
+                        }
+
+                        <!-- Organization Name -->
+                        <h5 class="fw-bold"
+                            style="color:#800000;">
+                            @org.OrganizationName
+                        </h5>
+
+                        <!-- Acronym -->
+                        @if (!string.IsNullOrWhiteSpace(org.Acronym))
+                        {
+                            <p class="text-muted">
+                                @org.Acronym
+                            </p>
+                        }
+
+                        <!-- Category -->
+                        @if (!string.IsNullOrWhiteSpace(org.Category))
+                        {
+                            <span class="badge mb-3"
+                                  style="background:#ffcc00;
+                                color:#800000;">
+                                @org.Category
+                            </span>
+                        }
+
+                        <!-- Description -->
+                        <p class="text-muted small">
+
+                            @(string.IsNullOrWhiteSpace(org.Description)
+                                ? "No description available."
+                                : org.Description)
+
+                        </p>
+
+                    </div>
+
+                    <!-- View Organization -->
+                    <div class="card-footer bg-white border-0
+                        text-center pb-4">
+
+                        <a asp-controller="Organizations"
+                           asp-action="Details"
+                           asp-route-id="@org.OrganizationID"
+                           class="btn text-white w-100"
+                           style="background:#800000;">
+
+                            View Organization
+
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+        }
+
+    </div>
+
+</div>
