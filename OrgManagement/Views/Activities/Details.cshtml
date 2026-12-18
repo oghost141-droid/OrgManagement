@@ -10,6 +10,17 @@
     int percentage = Model.MaxParticipants > 0
         ? (int)Math.Min(100, participantCount * 100.0 / Model.MaxParticipants)
         : 0;
+
+    var statusError = TempData["StatusErrorMessage"] as string;
+
+    bool canManageStatus =
+        (User.IsInRole("Admin") ||
+        (User.IsInRole("OrganizationAdmin") &&
+         Model.CreatedByUserID.ToString() ==
+         User.FindFirstValue(ClaimTypes.NameIdentifier))) &&
+        Model.ApprovalStatusID == 2 &&
+        Model.EventStatusID != 3 &&
+        Model.EventStatusID != 4;
 }
 
 <div class="card shadow-sm mx-auto my-4"
@@ -36,6 +47,14 @@
         {
             <div class="alert alert-danger">
                 @TempData["ErrorMessage"]
+            </div>
+        }
+
+        @if (!canManageStatus &&
+             !string.IsNullOrWhiteSpace(statusError))
+        {
+            <div class="alert alert-danger" role="alert">
+                @statusError
             </div>
         }
 
@@ -160,17 +179,27 @@
 
             <dt class="col-sm-3">Host Organization</dt>
             <dd class="col-sm-9">
+
                 @if (Model.Organization != null)
                 {
-                    <a asp-controller="Organizations" asp-action="Details"
-                       asp-route-id="@Model.OrganizationID" class="text-decoration-none">
-                        <span class="host-pill"> @Model.Organization.OrganizationName</span>
+                    <a asp-controller="Organizations"
+                       asp-action="Details"
+                       asp-route-id="@Model.OrganizationID"
+                       class="text-decoration-none">
+
+                        <span class="host-pill">
+                            @Model.Organization.OrganizationName
+                        </span>
+
                     </a>
                 }
                 else
                 {
-                    <span class="text-muted">No organization</span>
+                    <span class="text-muted">
+                        No organization
+                    </span>
                 }
+
             </dd>
 
             <dt class="col-sm-3">Contact Information</dt>
@@ -219,18 +248,26 @@
         </div>
 
         <!-- Manage Activity Status -->
-        @if ((User.IsInRole("Admin") ||
-            (User.IsInRole("OrganizationAdmin") &&
-             Model.CreatedByUserID.ToString() ==
-             User.FindFirstValue(ClaimTypes.NameIdentifier))) &&
-            Model.ApprovalStatusID == 2 &&
-            Model.EventStatusID != 3 &&
-            Model.EventStatusID != 4)
+        @if (canManageStatus)
         {
-            <div class="card mb-4">
+            <div class="card mb-4"
+                 id="manage-activity-status">
+
                 <div class="card-body">
 
                     <h5>Manage Activity Status</h5>
+
+                    <!-- Status Error Message -->
+                    @if (!string.IsNullOrWhiteSpace(statusError))
+                    {
+                        <div class="alert alert-danger"
+                             id="status-error-message"
+                             role="alert">
+
+                            @statusError
+
+                        </div>
+                    }
 
                     <form asp-controller="Activities"
                           asp-action="UpdateActivityStatus"
@@ -241,13 +278,19 @@
                                value="@Model.ActivityID" />
 
                         <div class="mb-3">
-                            <label class="form-label">
+
+                            <label class="form-label"
+                                   for="newDate">
+
                                 New Schedule (for rescheduling)
+
                             </label>
 
                             <input type="datetime-local"
+                                   id="newDate"
                                    name="newDate"
                                    class="form-control" />
+
                         </div>
 
                         @if (Model.EventStatusID == 1)
@@ -256,7 +299,9 @@
                                     name="updateType"
                                     value="Postponed"
                                     class="btn btn-warning">
+
                                 Postpone
+
                             </button>
                         }
 
@@ -267,7 +312,9 @@
                                     name="updateType"
                                     value="Rescheduled"
                                     class="btn btn-primary">
+
                                 Reschedule
+
                             </button>
                         }
 
@@ -277,11 +324,15 @@
                                 class="btn btn-danger"
                                 onclick="return confirm(
                             'Cancel this activity and notify volunteers?');">
+
                             Cancel Activity
+
                         </button>
 
                     </form>
+
                 </div>
+
             </div>
         }
 
@@ -294,7 +345,9 @@
                 <a class="btn btn-outline-danger"
                    asp-action="Delete"
                    asp-route-activityid="@Model.ActivityID">
+
                     Delete
+
                 </a>
             }
 
@@ -306,13 +359,17 @@
                 <a class="btn btn-primary"
                    asp-action="Edit"
                    asp-route-activityid="@Model.ActivityID">
+
                     Edit
+
                 </a>
 
                 <a class="btn btn-outline-danger"
                    asp-action="Delete"
                    asp-route-activityid="@Model.ActivityID">
+
                     Delete
+
                 </a>
             }
 
@@ -328,7 +385,9 @@
 
                         <button type="submit"
                                 class="btn btn-warning">
+
                             Leave Activity
+
                         </button>
 
                     </form>
@@ -339,13 +398,17 @@
                          ActivityStatusService.PhilippineNow())
                 {
                     <button class="btn btn-secondary" disabled>
+
                         Registration Unavailable
+
                     </button>
                 }
                 else if (participantCount >= Model.MaxParticipants)
                 {
                     <button class="btn btn-secondary" disabled>
+
                         Activity Full
+
                     </button>
                 }
                 else
@@ -357,7 +420,9 @@
 
                         <button type="submit"
                                 class="btn btn-success">
+
                             Join Activity
+
                         </button>
 
                     </form>
@@ -366,7 +431,9 @@
 
             <a class="btn btn-outline-secondary"
                asp-action="Index">
+
                 Back to List
+
             </a>
 
         </div>
@@ -374,3 +441,20 @@
     </div>
 
 </div>
+
+<!-- Automatically scroll to the status error message -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const errorMessage =
+            document.getElementById("status-error-message");
+
+        if (errorMessage) {
+            errorMessage.scrollIntoView({
+                behavior: "smooth",
+                block: "center"
+            });
+        }
+
+    });
+</script>

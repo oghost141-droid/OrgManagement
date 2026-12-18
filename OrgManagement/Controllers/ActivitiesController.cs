@@ -1,3 +1,4 @@
+
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
@@ -16,7 +17,9 @@ namespace OrgManagement.Controllers
         private readonly ApplicationDbContext _context;
         private readonly NotificationService _notificationService;
 
-        private static readonly string[] AllowedPosterTypes = { ".jpg", ".jpeg", ".png"};
+        private static readonly string[] AllowedPosterTypes =
+            { ".jpg", ".jpeg", ".png" };
+
         private const long MaxPosterSize = 5 * 1024 * 1024;
 
         public ActivitiesController(
@@ -33,12 +36,14 @@ namespace OrgManagement.Controllers
                 User.FindFirstValue(ClaimTypes.NameIdentifier),
                 out var id) ? id : null;
 
-        //Dropdown list of Orgs
+        // Dropdown list of organizations
         private void LoadOrganizations(int? selectedId = null)
         {
             ViewBag.OrganizationID = new SelectList(
                 _context.Organizations.OrderBy(o => o.OrganizationName),
-                "OrganizationID", "OrganizationName", selectedId);
+                "OrganizationID",
+                "OrganizationName",
+                selectedId);
         }
 
         // Check activity visibility
@@ -279,7 +284,8 @@ namespace OrgManagement.Controllers
             }
 
             ViewBag.ParticipantCount =
-                await _context.ActivityParticipants.CountAsync(p =>
+                await _context.ActivityParticipants
+                    .CountAsync(p =>
                         p.ActivityID == activityid);
 
             ViewBag.HasJoined =
@@ -298,6 +304,7 @@ namespace OrgManagement.Controllers
         public IActionResult Create()
         {
             LoadOrganizations();
+
             return View();
         }
 
@@ -335,7 +342,8 @@ namespace OrgManagement.Controllers
             ModelState.Remove(nameof(Activity.PosterURL));
             ModelState.Remove(nameof(Activity.Organization));
 
-            if (activity.ActivityDate <= ActivityStatusService.PhilippineNow())
+            if (activity.ActivityDate <=
+                ActivityStatusService.PhilippineNow())
             {
                 ModelState.AddModelError(
                     nameof(Activity.ActivityDate),
@@ -348,7 +356,8 @@ namespace OrgManagement.Controllers
                     nameof(Activity.ActivityEndDate),
                     "Activity end date is required.");
             }
-            else if (activity.ActivityEndDate.Value <= activity.ActivityDate)
+            else if (activity.ActivityEndDate.Value <=
+                     activity.ActivityDate)
             {
                 ModelState.AddModelError(
                     nameof(Activity.ActivityEndDate),
@@ -360,6 +369,7 @@ namespace OrgManagement.Controllers
             if (!ModelState.IsValid || poster == null)
             {
                 LoadOrganizations(activity.OrganizationID);
+
                 return View(activity);
             }
 
@@ -378,6 +388,7 @@ namespace OrgManagement.Controllers
             activity.ReviewedByUserID = null;
 
             _context.Activities.Add(activity);
+
             await _context.SaveChangesAsync();
 
             TempData["SuccessMessage"] =
@@ -462,13 +473,15 @@ namespace OrgManagement.Controllers
             }
 
             if (activity.EventStatusID != 1 ||
-                activity.ActivityDate <= ActivityStatusService.PhilippineNow())
+                activity.ActivityDate <=
+                ActivityStatusService.PhilippineNow())
             {
                 ModelState.AddModelError("",
                     "Only upcoming activities can be edited.");
             }
 
-            if (form.ActivityDate <= ActivityStatusService.PhilippineNow())
+            if (form.ActivityDate <=
+                ActivityStatusService.PhilippineNow())
             {
                 ModelState.AddModelError(
                     nameof(Activity.ActivityDate),
@@ -481,7 +494,8 @@ namespace OrgManagement.Controllers
                     nameof(Activity.ActivityEndDate),
                     "Activity end date is required.");
             }
-            else if (form.ActivityEndDate.Value <= form.ActivityDate)
+            else if (form.ActivityEndDate.Value <=
+                     form.ActivityDate)
             {
                 ModelState.AddModelError(
                     nameof(Activity.ActivityEndDate),
@@ -559,7 +573,9 @@ namespace OrgManagement.Controllers
 
             if (!User.IsInRole("Admin") &&
                 activity.CreatedByUserID != CurrentUserId)
+            {
                 return Forbid();
+            }
 
             return View(activity);
         }
@@ -583,7 +599,9 @@ namespace OrgManagement.Controllers
 
             if (!User.IsInRole("Admin") &&
                 activity.CreatedByUserID != CurrentUserId)
+            {
                 return Forbid();
+            }
 
             bool hasParticipants =
                 await _context.ActivityParticipants
@@ -601,6 +619,7 @@ namespace OrgManagement.Controllers
             }
 
             _context.Activities.Remove(activity);
+
             await _context.SaveChangesAsync();
             await transaction.CommitAsync();
 
@@ -630,7 +649,8 @@ namespace OrgManagement.Controllers
                 return NotFound();
 
             if (activity.EventStatusID != 1 ||
-                activity.ActivityDate <= ActivityStatusService.PhilippineNow())
+                activity.ActivityDate <=
+                ActivityStatusService.PhilippineNow())
             {
                 TempData["ErrorMessage"] =
                     "This activity is not available for registration.";
@@ -675,11 +695,11 @@ namespace OrgManagement.Controllers
                 });
 
             _notificationService.NotifyUser(
-    userId,
-    activityid,
-    $"You successfully joined {activity.ActivityName}.",
-    "Joined"
-);
+                userId,
+                activityid,
+                $"You successfully joined {activity.ActivityName}.",
+                "Joined"
+            );
 
             try
             {
@@ -749,23 +769,20 @@ namespace OrgManagement.Controllers
 
             return RedirectToAction(
                 nameof(Details),
-                new { activityid }
-            );
+                new { activityid });
         }
 
+        // Update Activity Status with improved error handling
         [HttpPost]
         [ValidateAntiForgeryToken]
         [Authorize(Roles = "Admin,OrganizationAdmin")]
         public async Task<IActionResult> UpdateActivityStatus(
-    int activityid,
-    string updateType,
-    DateTime? newDate)
+            int activityid,
+            string updateType,
+            DateTime? newDate)
         {
             if (CurrentUserId is not int userId)
                 return Forbid();
-
-            if (!ModelState.IsValid)
-                return BadRequest(ModelState);
 
             await using var transaction =
                 await _context.Database.BeginTransactionAsync(
@@ -784,17 +801,35 @@ namespace OrgManagement.Controllers
                 return Forbid();
             }
 
+            // Return validation errors to Activity Details
+            IActionResult ShowError(string error)
+            {
+                TempData["StatusErrorMessage"] = error;
+
+                return RedirectToAction(
+                    nameof(Details),
+                    new { activityid });
+            }
+
+            if (!ModelState.IsValid)
+            {
+                return ShowError(
+                    "Please enter a valid date and time.");
+            }
+
             // Only approved activities may be updated.
             if (activity.ApprovalStatusID != 2)
-                return BadRequest("Activity is not approved.");
+            {
+                return ShowError(
+                    "This activity is not yet approved.");
+            }
 
             // Completed and cancelled activities are final.
             if (activity.EventStatusID == 3 ||
                 activity.EventStatusID == 4)
             {
-                return BadRequest(
-                    "This activity can no longer be updated."
-                );
+                return ShowError(
+                    "This activity can no longer be updated.");
             }
 
             string message;
@@ -804,14 +839,18 @@ namespace OrgManagement.Controllers
             {
                 case "Postponed":
 
-                    if (activity.EventStatusID != 1 || activity.ActivityDate <= ActivityStatusService.PhilippineNow())
-                        return BadRequest(
-                            "Only upcoming activities can be postponed."
-                        );
+                    if (activity.EventStatusID != 1 ||
+                        activity.ActivityDate <=
+                        ActivityStatusService.PhilippineNow())
+                    {
+                        return ShowError(
+                            "Only upcoming activities can be postponed.");
+                    }
 
                     activity.EventStatusID = 5;
 
                     notificationType = "Postponed";
+
                     message =
                         $"{activity.ActivityName} has been postponed.";
 
@@ -822,6 +861,7 @@ namespace OrgManagement.Controllers
                     activity.EventStatusID = 4;
 
                     notificationType = "Cancelled";
+
                     message =
                         $"{activity.ActivityName} has been cancelled.";
 
@@ -832,38 +872,45 @@ namespace OrgManagement.Controllers
                     if (activity.EventStatusID != 1 &&
                         activity.EventStatusID != 5)
                     {
-                        return BadRequest(
-                            "This activity cannot be rescheduled."
-                        );
+                        return ShowError(
+                            "This activity cannot be rescheduled.");
                     }
 
                     if (activity.EventStatusID == 1 &&
-                        activity.ActivityDate <= ActivityStatusService.PhilippineNow())
+                        activity.ActivityDate <=
+                        ActivityStatusService.PhilippineNow())
                     {
-                        return BadRequest(
-                            "This activity has already started."
-                        );
+                        return ShowError(
+                            "This activity has already started.");
                     }
 
-                    if (!newDate.HasValue ||
-                        newDate.Value <= ActivityStatusService.PhilippineNow())
+                    // Empty date and time validation
+                    if (!newDate.HasValue)
                     {
-                        return BadRequest(
-                            "Please select a future date."
-                        );
+                        return ShowError(
+                            "Please select a date and time before rescheduling.");
                     }
 
+                    // Past date and time validation
+                    if (newDate.Value <=
+                        ActivityStatusService.PhilippineNow())
+                    {
+                        return ShowError(
+                            "The new schedule must be in the future.");
+                    }
+
+                    // Same schedule validation
                     if (activity.EventStatusID == 1 &&
                         activity.ActivityDate == newDate.Value)
                     {
-                        return BadRequest(
-                            "Please select a different date."
-                        );
+                        return ShowError(
+                            "Please select a different date and time.");
                     }
 
                     // Preserve the original activity duration
                     if (activity.ActivityEndDate.HasValue &&
-                        activity.ActivityEndDate.Value > activity.ActivityDate)
+                        activity.ActivityEndDate.Value >
+                        activity.ActivityDate)
                     {
                         TimeSpan duration =
                             activity.ActivityEndDate.Value -
@@ -885,7 +932,9 @@ namespace OrgManagement.Controllers
                     break;
 
                 default:
-                    return BadRequest("Invalid update type.");
+
+                    return ShowError(
+                        "Invalid activity status update.");
             }
 
             await _notificationService.NotifyParticipantsAsync(
@@ -902,9 +951,7 @@ namespace OrgManagement.Controllers
 
             return RedirectToAction(
                 nameof(Details),
-                new { activityid }
-            );
+                new { activityid });
         }
     }
 }
-
